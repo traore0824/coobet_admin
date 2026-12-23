@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CheckCircle2, Copy, KeyRound, Loader2, ShieldCheck } from "lucide-react"
+import { CheckCircle2, Copy, Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -35,6 +35,7 @@ export default function TwoFactorSetupPage() {
   const [oldPassword, setOldPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
+  const [showPasswords, setShowPasswords] = useState(false)
 
   useEffect(() => {
     ;(async () => {
@@ -101,7 +102,7 @@ export default function TwoFactorSetupPage() {
       window.location.href = "/dashboard"
     } catch (e) {
       const message = errorMessage(e, "Impossible de changer le mot de passe.")
-      setError(message === "OLD_PASSWORD_IS_INCORRECT" ? "Mot de passe actuel incorrect." : message)
+      setError(message === "OLD_PASSWORD_IS_INCORRECT" ? "Mot de passe actuel incorrect : c'est celui avec lequel vous venez de vous connecter. Affichez-le pour vérifier les majuscules." : message)
     } finally {
       setBusy(false)
     }
@@ -181,7 +182,10 @@ export default function TwoFactorSetupPage() {
               <Label htmlFor="old-password">Mot de passe actuel</Label>
               <Input
                 id="old-password"
-                type="password"
+                type={showPasswords ? "text" : "password"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 autoComplete="current-password"
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
@@ -192,7 +196,10 @@ export default function TwoFactorSetupPage() {
               <Label htmlFor="new-password">Nouveau mot de passe</Label>
               <Input
                 id="new-password"
-                type="password"
+                type={showPasswords ? "text" : "password"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -203,13 +210,24 @@ export default function TwoFactorSetupPage() {
               <Label htmlFor="confirm-password">Confirmer le nouveau mot de passe</Label>
               <Input
                 id="confirm-password"
-                type="password"
+                type={showPasswords ? "text" : "password"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
               />
             </div>
+            <button
+              type="button"
+              onClick={() => setShowPasswords(!showPasswords)}
+              className="flex items-center gap-2 text-sm font-medium text-primary"
+            >
+              {showPasswords ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {showPasswords ? "Masquer les mots de passe" : "Afficher les mots de passe"}
+            </button>
             {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
             <Button type="submit" className="h-11 w-full" disabled={busy}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Changer le mot de passe"}
