@@ -14,11 +14,29 @@ export default function LoginPage() {
   const [emailOrPhone, setEmailOrPhone] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  // 2FA : 2e étape de connexion (code de l'application d'authentification).
+  const [totpStep, setTotpStep] = useState(false)
+  const [totpCode, setTotpCode] = useState("")
   const login = useLogin()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    login.mutate({ email_or_phone: emailOrPhone, password })
+    login.mutate(
+      {
+        email_or_phone: emailOrPhone,
+        password,
+        ...(totpStep && totpCode.trim() ? { totp_code: totpCode.trim() } : {}),
+      },
+      {
+        onError: (error: any) => {
+          const code = error?.response?.data?.code
+          if (code === "totp_required" || code === "totp_invalid") {
+            setTotpStep(true)
+            if (code === "totp_invalid") setTotpCode("")
+          }
+        },
+      },
+    )
   }
 
   return (
@@ -69,6 +87,27 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+            {totpStep && (
+              <div className="space-y-2">
+                <Label htmlFor="totp_code">Code de double authentification</Label>
+                <Input
+                  id="totp_code"
+                  autoFocus
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  maxLength={12}
+                  placeholder="000000"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\s/g, ""))}
+                  required
+                  disabled={login.isPending}
+                  className="h-12 text-center font-mono text-lg tracking-[0.4em]"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Ouvrez Google Authenticator (ou utilisez un code de secours).
+                </p>
+              </div>
+            )}
             <Button type="submit" className="w-full" disabled={login.isPending}>
               {login.isPending ? (
                 <>

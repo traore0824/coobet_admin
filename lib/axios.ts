@@ -30,6 +30,22 @@ api.interceptors.response.use(
     const original = error.config
 
     // 🚫 Handle permission errors - redirect to login
+    // 🔐 2FA admin : activation obligatoire ou reconnexion avec le code
+    const totpCode = error.response?.data?.code
+    if (error.response?.status === 403 && (totpCode === "totp_setup_required" || totpCode === "password_change_required")) {
+      if (window.location.pathname !== "/two-factor") window.location.href = "/two-factor"
+      return Promise.reject(error)
+    }
+    if (error.response?.status === 403 && totpCode === "totp_login_required") {
+      import("@/lib/auth").then(({ clearAuthTokens }) => {
+        clearAuthTokens()
+        window.location.href = "/login"
+      })
+      return Promise.reject(error)
+    }
+    // Étape 2FA de la connexion : affichée par la page de login, pas en toast.
+    if (totpCode === "totp_required") return Promise.reject(error)
+
     const permissionErrorMsg = error.response?.data?.details || error.response?.data?.detail || error.response?.data?.error || ""
     if (permissionErrorMsg.includes("You do not have permission to perform this action")) {
       import("@/lib/auth").then(({ clearAuthTokens }) => clearAuthTokens())

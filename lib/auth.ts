@@ -2,6 +2,10 @@ export interface LoginResponse {
   refresh: string
   access: string
   exp: string
+  /** Admin sans 2FA : le dashboard impose son activation avant tout. */
+  totp_setup_required?: boolean
+  /** Admin : nouveau mot de passe obligatoire (après l'activation du 2FA). */
+  password_change_required?: boolean
   data: {
     id: string
     username: string

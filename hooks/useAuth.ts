@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation"
 interface LoginPayload {
   email_or_phone: string
   password: string
+  /** Code Google Authenticator (ou code de secours) si le 2FA est activé. */
+  totp_code?: string
 }
 
 export function useLogin() {
@@ -22,6 +24,11 @@ export function useLogin() {
     onSuccess: (data) => {
       setAuthTokens({ access: data.access, refresh: data.refresh })
       setUserData(data.data)
+      if (data.totp_setup_required || data.password_change_required) {
+        // Admin : activation du 2FA puis nouveau mot de passe, avant le dashboard.
+        window.location.href = "/two-factor"
+        return
+      }
       toast.success("Connexion réussie!")
       router.push("/dashboard")
     },
@@ -56,6 +63,23 @@ export function useLogout() {
       if (queryClient) queryClient.clear()
       router.push("/login")
       setTimeout(() => window.location.reload(), 100)
+    },
+  })
+}
+
+interface UpdatePasswordPayload {
+  old_password: string
+  new_password: string
+  confirm_new_password: string
+}
+
+export function useUpdatePassword() {
+  return useMutation({
+    mutationFn: async (data: UpdatePasswordPayload) => (await api.post("/auth/change_password", data)).data,
+    onSuccess: (data: any) => {
+      // Le changement coupe toutes les sessions : on garde la nouvelle pour cet appareil.
+      if (data?.access && data?.refresh) setAuthTokens({ access: data.access, refresh: data.refresh })
+      toast.success("Mot de passe mis à jour avec succès!")
     },
   })
 }

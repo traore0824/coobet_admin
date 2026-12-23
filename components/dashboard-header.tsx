@@ -12,12 +12,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { LogOut, User, Moon, Sun, Menu } from "lucide-react"
+import { KeyRound, LogOut, User, Moon, Sun, Menu } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useEffect, useState } from "react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { DashboardNav } from "@/components/dashboard-nav"
 import { useRouter } from "next/navigation"
+import { UpdatePasswordDialog } from "@/components/update-password-dialog"
 
 export function DashboardHeader() {
   const logout = useLogout()
@@ -25,6 +26,7 @@ export function DashboardHeader() {
   const { theme, setTheme } = useTheme()
   const [userData, setUserData] = useState<ReturnType<typeof getUserData>>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
 
   useEffect(() => {
     setUserData(getUserData())
@@ -92,6 +94,10 @@ export function DashboardHeader() {
                 <User className="mr-2 h-4 w-4" />
                 Profil
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setPasswordOpen(true)}>
+                <KeyRound className="mr-2 h-4 w-4" />
+                Changer le mot de passe
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => logout.mutate()} className="text-destructive">
                 <LogOut className="mr-2 h-4 w-4" />
@@ -101,6 +107,7 @@ export function DashboardHeader() {
           </DropdownMenu>
         </div>
       </div>
+      <UpdatePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />
     </header>
   )
 }
