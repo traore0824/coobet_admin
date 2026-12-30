@@ -169,7 +169,7 @@ export default function TransactionsPage() {
                   id="search"
                   placeholder="Rechercher par référence ou téléphone..."
                   value={filters.search || ""}
-                  onChange={(e) => setFilters({ ...filters, search: e.target.value || undefined })}
+                  onChange={(e) => setFilters({ ...filters, search: e.target.value || undefined, page: 1 })}
                   className="pl-8"
                 />
               </div>
@@ -179,7 +179,7 @@ export default function TransactionsPage() {
               <Label htmlFor="type">Type de Transaction</Label>
               <Select
                 value={filters.type_trans || "all"}
-                onValueChange={(value) => setFilters({ ...filters, type_trans: value === "all" ? undefined : value as "deposit" | "withdrawal" })}
+                onValueChange={(value) => setFilters({ ...filters, type_trans: value === "all" ? undefined : value as "deposit" | "withdrawal", page: 1 })}
               >
                 <SelectTrigger id="type">
                   <SelectValue />
@@ -196,7 +196,7 @@ export default function TransactionsPage() {
               <Label htmlFor="status">Statut</Label>
               <Select
                 value={filters.status || "all"}
-                onValueChange={(value) => setFilters({ ...filters, status: value === "all" ? undefined : value })}
+                onValueChange={(value) => setFilters({ ...filters, status: value === "all" ? undefined : value, page: 1 })}
               >
                 <SelectTrigger id="status">
                   <SelectValue />
@@ -215,7 +215,7 @@ export default function TransactionsPage() {
               <Label htmlFor="source">Source</Label>
               <Select
                 value={filters.source || "all"}
-                onValueChange={(value) => setFilters({ ...filters, source: value === "all" ? undefined : value as "web" | "mobile" })}
+                onValueChange={(value) => setFilters({ ...filters, source: value === "all" ? undefined : value as "web" | "mobile", page: 1 })}
               >
                 <SelectTrigger id="source">
                   <SelectValue />

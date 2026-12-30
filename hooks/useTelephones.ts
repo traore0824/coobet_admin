@@ -1,6 +1,7 @@
 "use client"
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useDebounced } from "@/hooks/useDebounced"
 import api from "@/lib/axios"
 import { toast } from "react-hot-toast"
 
@@ -32,8 +33,11 @@ export interface TelephoneFilters {
   network?: number
 }
 
-export function useTelephones(filters: TelephoneFilters = {}) {
+export function useTelephones(input: TelephoneFilters = {}) {
+  const search = useDebounced(input.search)
+  const filters = { ...input, search }
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["telephones", filters],
     queryFn: async () => {
       const params: Record<string, string | number> = {}

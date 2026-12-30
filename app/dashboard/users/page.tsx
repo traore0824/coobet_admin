@@ -1,22 +1,31 @@
 "use client"
 
 import { useState } from "react"
+import { useDebounced } from "@/hooks/useDebounced"
 import { useNormalUsers } from "@/hooks/useNormalUsers"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Loader2, Search } from "lucide-react"
 import { Label } from "@/components/ui/label"
 
+const PAGE_SIZE = 20
+
 export default function UsersPage() {
   const [search, setSearch] = useState("")
+  const [page, setPage] = useState(1)
+  const debouncedSearch = useDebounced(search)
 
   const params = {
-    search: search || undefined,
+    search: debouncedSearch || undefined,
+    page,
+    page_size: PAGE_SIZE,
   }
 
-  const { data: usersData, isLoading } = useNormalUsers(params)
+  const { data: usersData, isLoading, isPlaceholderData } = useNormalUsers(params)
+  const totalPages = Math.max(1, Math.ceil((usersData?.count || 0) / PAGE_SIZE))
 
   return (
     <div className="space-y-6">
@@ -39,7 +48,10 @@ export default function UsersPage() {
                 id="search"
                 placeholder="Rechercher par nom, email ou téléphone..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                    setSearch(e.target.value)
+                    setPage(1)
+                  }}
                 className="pl-8"
               />
             </div>
@@ -58,6 +70,7 @@ export default function UsersPage() {
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           ) : usersData && usersData.results.length > 0 ? (
+            <div className="space-y-4">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -103,6 +116,26 @@ export default function UsersPage() {
                 ))}
               </TableBody>
             </Table>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-sm text-muted-foreground">
+                  Page {page} sur {totalPages}
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page <= 1 || isPlaceholderData}>
+                    Précédent
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage(page + 1)}
+                    disabled={!usersData?.next || isPlaceholderData}
+                  >
+                    Suivant
+                  </Button>
+                </div>
+              </div>
+            </div>
           ) : (
             <div className="text-center py-8 text-muted-foreground">Aucun utilisateur trouvé</div>
           )}

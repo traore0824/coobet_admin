@@ -1,6 +1,7 @@
 "use client"
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useDebounced } from "@/hooks/useDebounced"
 import api from "@/lib/axios"
 import { toast } from "react-hot-toast"
 
@@ -50,8 +51,11 @@ export interface UserAppIdFilters {
   app_name?: string
 }
 
-export function useUserAppIds(filters: UserAppIdFilters = {}) {
+export function useUserAppIds(input: UserAppIdFilters = {}) {
+  const search = useDebounced(input.search)
+  const filters = { ...input, search }
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["user-app-ids", filters],
     queryFn: async () => {
       const params: Record<string, string | number> = {}

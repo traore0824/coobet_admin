@@ -1,6 +1,6 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import api from "@/lib/axios"
 
 export interface NormalUser {
@@ -34,10 +34,13 @@ export interface NormalUsersResponse {
 
 interface NormalUsersParams {
   search?: string
+  page?: number
+  page_size?: number
 }
 
 export function useNormalUsers(params: NormalUsersParams = {}) {
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["normal-users", params],
     queryFn: async () => {
       const res = await api.get<NormalUsersResponse>("/auth/users", { params })

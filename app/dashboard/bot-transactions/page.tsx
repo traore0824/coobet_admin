@@ -177,7 +177,7 @@ export default function BotTransactionsPage() {
                   id="search"
                   placeholder="Rechercher par référence..."
                   value={filters.search || ""}
-                  onChange={(e) => setFilters({ ...filters, search: e.target.value || undefined })}
+                  onChange={(e) => setFilters({ ...filters, search: e.target.value || undefined, page: 1 })}
                   className="pl-8"
                 />
               </div>
@@ -187,7 +187,7 @@ export default function BotTransactionsPage() {
               <Label htmlFor="type">Type de Transaction</Label>
               <Select
                 value={filters.type_trans || "all"}
-                onValueChange={(value) => setFilters({ ...filters, type_trans: value === "all" ? undefined : value })}
+                onValueChange={(value) => setFilters({ ...filters, type_trans: value === "all" ? undefined : value, page: 1 })}
               >
                 <SelectTrigger id="type">
                   <SelectValue />
@@ -206,7 +206,7 @@ export default function BotTransactionsPage() {
               <Label htmlFor="status">Statut</Label>
               <Select
                 value={filters.status || "all"}
-                onValueChange={(value) => setFilters({ ...filters, status: value === "all" ? undefined : value })}
+                onValueChange={(value) => setFilters({ ...filters, status: value === "all" ? undefined : value, page: 1 })}
               >
                 <SelectTrigger id="status">
                   <SelectValue />
@@ -225,7 +225,7 @@ export default function BotTransactionsPage() {
               <Label htmlFor="source">Source</Label>
               <Select
                 value={filters.source || "all"}
-                onValueChange={(value) => setFilters({ ...filters, source: value === "all" ? undefined : value })}
+                onValueChange={(value) => setFilters({ ...filters, source: value === "all" ? undefined : value, page: 1 })}
               >
                 <SelectTrigger id="source">
                   <SelectValue />
@@ -244,7 +244,7 @@ export default function BotTransactionsPage() {
               <Select
                 value={filters.network?.toString() || "all"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, network: value === "all" ? undefined : Number.parseInt(value) })
+                  setFilters({ ...filters, network: value === "all" ? undefined : Number.parseInt(value), page: 1 })
                 }
               >
                 <SelectTrigger id="network">

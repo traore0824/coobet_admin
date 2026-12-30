@@ -1,6 +1,7 @@
 "use client"
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useDebounced } from "@/hooks/useDebounced"
 import api from "@/lib/axios"
 import { toast } from "react-hot-toast"
 
@@ -57,8 +58,11 @@ export interface TransactionFilters {
   source?: "web" | "mobile"
 }
 
-export function useTransactions(filters: TransactionFilters = {}) {
+export function useTransactions(input: TransactionFilters = {}) {
+  const search = useDebounced(input.search)
+  const filters = { ...input, search }
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["transactions", filters],
     queryFn: async () => {
       const params: Record<string, string | number> = {}
