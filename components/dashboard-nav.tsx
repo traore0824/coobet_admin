@@ -19,6 +19,7 @@ import {
   Ticket,
   Megaphone,
   PiggyBank,
+  Smartphone,
 } from "lucide-react"
 
 const navItems = [
@@ -37,6 +38,7 @@ const navItems = [
   // { href: "/dashboard/deposits", label: "Dépôts & Caisses", icon: Wallet },
   { href: "/dashboard/coupons", label: "Coupons", icon: Ticket },
   { href: "/dashboard/advertisements", label: "Annonces", icon: Megaphone },
+  { href: "/dashboard/applications", label: "Applications", icon: Smartphone },
   { href: "/dashboard/settings", label: "Paramètres", icon: Settings },
 ]
 
