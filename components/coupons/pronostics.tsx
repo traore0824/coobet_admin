@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { EyeOff, Pencil, Trash2 } from "lucide-react"
+import { EyeOff, Pencil, Plus, Trash2 } from "lucide-react"
 import { useDeletePrediction, usePredictions, type PredictionAdminRow, type PredictionOutcome } from "@/hooks/usePredictions"
 import { useDebounced } from "@/hooks/useDebounced"
 import { usePageFiltree } from "@/hooks/usePageFiltree"
@@ -10,6 +10,7 @@ import { EtatListe, Filtre, Recherche } from "@/components/filtres"
 import { FiltrePeriode, useFiltrePeriode } from "@/components/filtre-periode"
 import { PaginationListe } from "@/components/pagination-liste"
 import { ETATS, PronosticDialog } from "@/components/coupons/pronostic-dialog"
+import { NouveauPronostic } from "@/components/coupons/pronostic-nouveau"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -37,6 +38,7 @@ export function Pronostics() {
   const recherche = useDebounced(texte)
   const [edite, setEdite] = useState<PredictionAdminRow | null>(null)
   const [aSupprimer, setASupprimer] = useState<PredictionAdminRow | null>(null)
+  const [nouveau, setNouveau] = useState(false)
   const supprimer = useDeletePrediction()
 
   const filtres = {
@@ -52,6 +54,10 @@ export function Pronostics() {
 
   return (
     <div className="space-y-4">
+      <Button className="w-full sm:w-auto" onClick={() => setNouveau(true)}>
+        <Plus className="mr-2 h-4 w-4" />
+        Ajouter un pronostic
+      </Button>
       <FiltrePeriode f={periode} />
       <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
         <Recherche value={texte} onChange={setTexte} placeholder="Équipe, championnat, pari" />
@@ -104,7 +110,7 @@ export function Pronostics() {
                 <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{p.best_market_label}</p>
-                    <p className="text-xs text-muted-foreground">{(p.best_market_prob * 100).toFixed(0)} % de chance</p>
+                    <p className="text-xs text-muted-foreground">{(p.best_market_prob * 100).toFixed(0)} % de chance{p.model_version === null && " · ajouté à la main"}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {!p.is_published && <EyeOff aria-label="Masqué aux clients" className="h-4 w-4 text-muted-foreground" />}
@@ -125,6 +131,7 @@ export function Pronostics() {
           <PaginationListe page={page} taille={TAILLE} total={data?.count ?? 0} onPage={setPage} />
       </EtatListe>
 
+      <NouveauPronostic open={nouveau} onClose={() => setNouveau(false)} />
       <PronosticDialog pronostic={edite} onClose={() => setEdite(null)} />
       <Confirmer
         open={Boolean(aSupprimer)}

@@ -153,3 +153,44 @@ export function useChangerReglesPronostics() {
     onSuccess: (data) => queryClient.setQueryData(["predictions-settings"], data),
   })
 }
+
+export interface MatchAVenir {
+  match_id: number
+  kickoff_at: string
+  competition: string
+  country: string
+  home: { name: string; logo: string }
+  away: { name: string; logo: string }
+  /** Un pronostic existe déjà pour ce match */
+  deja: boolean
+}
+
+export function useMatchsAVenir(params: { date: string; search?: string }, actif: boolean) {
+  return useQuery({
+    queryKey: ["predictions-matchs", params],
+    enabled: actif,
+    retry: false,
+    queryFn: async () => (await api.get<{ count: number; results: MatchAVenir[] }>("/mobcash/predictions/matches", { params })).data,
+  })
+}
+
+export interface NouveauPronosticInput {
+  match_id: number
+  date: string
+  best_market: string
+  best_market_label: string
+  best_market_prob: number
+  is_published: boolean
+}
+
+export function useCreatePrediction() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (data: NouveauPronosticInput) => (await api.post<PredictionAdminRow>("/mobcash/predictions", data)).data,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["predictions"] })
+      queryClient.invalidateQueries({ queryKey: ["predictions-matchs"] })
+      toast.success("Pronostic ajouté")
+    },
+  })
+}

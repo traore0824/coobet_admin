@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "react-hot-toast"
 
-const PARIS = {
+export const PARIS = {
   home: "Victoire domicile",
   draw: "Match nul",
   away: "Victoire extérieur",
@@ -26,7 +26,7 @@ const CONFIANCE = { low: "Faible", medium: "Moyenne", high: "Élevée" }
 export const ETATS = { scheduled: "À venir", live: "En direct", finished: "Terminé", postponed: "Reporté", cancelled: "Annulé" }
 const RESULTATS = { auto: "Calculé avec le score", pending: "En attente", won: "Gagné", lost: "Perdu", void: "Annulé / remboursé" }
 
-function Liste({ id, value, options, onChange }: { id: string; value: string; options: Record<string, string>; onChange: (v: string) => void }) {
+export function Liste({ id, value, options, onChange }: { id: string; value: string; options: Record<string, string>; onChange: (v: string) => void }) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} className="w-full">
