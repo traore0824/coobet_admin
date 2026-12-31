@@ -47,10 +47,10 @@ export function DashboardHeader() {
                 <span className="sr-only">Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-64 p-0">
+            <SheetContent side="left" className="w-64 overflow-y-auto p-0">
               <div className="p-6">
                 <h2 className="text-lg font-semibold mb-4">Navigation</h2>
-                <DashboardNav />
+                <DashboardNav onNavigate={() => setMobileMenuOpen(false)} />
               </div>
             </SheetContent>
           </Sheet>

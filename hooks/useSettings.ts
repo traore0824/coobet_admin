@@ -18,9 +18,6 @@ export interface Settings {
   min_version: string | null
   last_version: string | null
   dowload_apk_link: string | null
-  wave_default_link: string | null
-  orange_default_link: string | null
-  mtn_default_link: string | null
   telegram: string | null
   moov_marchand_phone: string | null
   orange_marchand_phone: string | null

@@ -77,52 +77,6 @@ export default function NetworksPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Filtres</CardTitle>
-          <CardDescription>Rechercher et filtrer les réseaux</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="search">Rechercher</Label>
-              <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="search"
-                  placeholder="Rechercher par nom..."
-                  value={filters.search || ""}
-                  onChange={(e) => setFilters({ ...filters, search: e.target.value || undefined, page: 1 })}
-                  className="pl-8"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="status">Statut</Label>
-              <Select
-                value={filters.enable === undefined ? "all" : filters.enable ? "active" : "inactive"}
-                onValueChange={(value) =>
-                  setFilters({
-                    ...filters,
-                    enable: value === "all" ? undefined : value === "active",
-                    page: 1,
-                  })
-                }
-              >
-                <SelectTrigger id="status">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous</SelectItem>
-                  <SelectItem value="active">Actif</SelectItem>
-                  <SelectItem value="inactive">Inactif</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
           <CardTitle>Liste des Réseaux</CardTitle>
           <CardDescription>Total : {networksData?.count || 0} réseaux</CardDescription>
         </CardHeader>
@@ -139,7 +93,7 @@ export default function NetworksPage() {
                     <TableHead>Nom</TableHead>
                     <TableHead>Nom Public</TableHead>
                     <TableHead>Pays</TableHead>
-                    <TableHead>Statut</TableHead>
+                    <TableHead>Paiement</TableHead>
                     <TableHead>Dépôt</TableHead>
                     <TableHead>Retrait</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -156,9 +110,7 @@ export default function NetworksPage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={network.enable ? "default" : "secondary"}>
-                        {network.enable ? "Actif" : "Inactif"}
-                      </Badge>
+                      <Badge variant="outline">{{ link: "Lien", agent: "Agent / marchand", ussd: "Code USSD" }[network.payment_mode] || "—"}</Badge>
                     </TableCell>
                     <TableCell>
                       <Badge variant={network.active_for_deposit ? "default" : "secondary"}>

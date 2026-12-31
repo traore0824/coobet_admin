@@ -41,9 +41,6 @@ export function SettingsDialog({ open, onOpenChange, settings }: SettingsDialogP
     min_version: null,
     last_version: null,
     dowload_apk_link: null,
-    wave_default_link: null,
-    orange_default_link: null,
-    mtn_default_link: null,
     telegram: null,
     moov_marchand_phone: null,
     orange_marchand_phone: null,
@@ -64,9 +61,6 @@ export function SettingsDialog({ open, onOpenChange, settings }: SettingsDialogP
         min_version: settings.min_version,
         last_version: settings.last_version,
         dowload_apk_link: settings.dowload_apk_link,
-        wave_default_link: settings.wave_default_link,
-        orange_default_link: settings.orange_default_link,
-        mtn_default_link: settings.mtn_default_link,
         telegram: settings.telegram,
         moov_marchand_phone: settings.moov_marchand_phone,
         orange_marchand_phone: settings.orange_marchand_phone,
@@ -96,7 +90,7 @@ export function SettingsDialog({ open, onOpenChange, settings }: SettingsDialogP
               <TabsTrigger value="limits">Limites</TabsTrigger>
               <TabsTrigger value="rewards">Récompenses</TabsTrigger>
               <TabsTrigger value="version">Version</TabsTrigger>
-              <TabsTrigger value="links">Liens</TabsTrigger>
+              <TabsTrigger value="links">Contacts</TabsTrigger>
             </TabsList>
 
             <TabsContent value="limits" className="space-y-4">
@@ -254,42 +248,6 @@ export function SettingsDialog({ open, onOpenChange, settings }: SettingsDialogP
                     disabled={updateSettings.isPending}
                   />
                 </div>
-
-                {/* <div className="space-y-2">
-                  <Label htmlFor="wave_default_link">Lien Wave</Label>
-                  <Input
-                    id="wave_default_link"
-                    type="url"
-                    value={formData.wave_default_link || ""}
-                    onChange={(e) => setFormData({ ...formData, wave_default_link: e.target.value || null })}
-                    placeholder="https://pay.wave.com/..."
-                    disabled={updateSettings.isPending}
-                  />
-                </div> */}
-
-                {/* <div className="space-y-2">
-                  <Label htmlFor="orange_default_link">Lien Orange</Label>
-                  <Input
-                    id="orange_default_link"
-                    type="url"
-                    value={formData.orange_default_link || ""}
-                    onChange={(e) => setFormData({ ...formData, orange_default_link: e.target.value || null })}
-                    placeholder="https://..."
-                    disabled={updateSettings.isPending}
-                  />
-                </div> */}
-
-                {/* <div className="space-y-2">
-                  <Label htmlFor="mtn_default_link">Lien MTN</Label>
-                  <Input
-                    id="mtn_default_link"
-                    type="url"
-                    value={formData.mtn_default_link || ""}
-                    onChange={(e) => setFormData({ ...formData, mtn_default_link: e.target.value || null })}
-                    placeholder="https://..."
-                    disabled={updateSettings.isPending}
-                  />
-                </div> */}
 
                 <div className="space-y-2">
                   <Label htmlFor="telegram">Telegram</Label>

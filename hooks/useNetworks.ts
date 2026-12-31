@@ -16,12 +16,23 @@ export interface Network {
   withdrawal_message: string | null
   deposit_api: string
   withdrawal_api: string
-  payment_by_link: boolean
   otp_required: boolean
-  enable: boolean
   deposit_message: string
   active_for_deposit: boolean
   active_for_with: boolean
+  payment_mode: "link" | "agent" | "ussd"
+  payment_link: string | null
+  ussd_code: string | null
+  credit_mode: "fees" | "received"
+  reduce_fee: boolean
+  fee_payin: number
+  fee_slice_enabled: boolean
+  fee_slice_threshold: number
+  fee_slice_low_percent: string
+  fee_slice_high_percent: string
+  fee_slice_fixed: number
+  customer_pay_fee: boolean
+  manual_processing: boolean
 }
 
 export type NetworkInput = Omit<Network, "id" | "created_at">
@@ -36,8 +47,6 @@ export interface NetworksResponse {
 export interface NetworkFilters {
   page?: number
   page_size?: number
-  search?: string
-  enable?: boolean
 }
 
 export function useNetworks(filters: NetworkFilters = {}) {
@@ -47,8 +56,6 @@ export function useNetworks(filters: NetworkFilters = {}) {
       const params: Record<string, string | number> = {}
       if (filters.page) params.page = filters.page
       if (filters.page_size) params.page_size = filters.page_size
-      if (filters.search) params.search = filters.search
-      if (filters.enable !== undefined) params.enable = filters.enable
 
       const res = await api.get<Network[] | NetworksResponse>("/mobcash/network", { params })
       
@@ -76,7 +83,7 @@ export function useCreateNetwork() {
       return res.data
     },
     onSuccess: () => {
-      toast.success("Network created successfully!")
+      toast.success("Réseau créé")
       queryClient.invalidateQueries({ queryKey: ["networks"] })
     },
   })
@@ -91,7 +98,7 @@ export function useUpdateNetwork() {
       return res.data
     },
     onSuccess: () => {
-      toast.success("Network updated successfully!")
+      toast.success("Réseau modifié")
       queryClient.invalidateQueries({ queryKey: ["networks"] })
     },
   })
@@ -105,7 +112,7 @@ export function useDeleteNetwork() {
       await api.delete(`/mobcash/network/${id}`)
     },
     onSuccess: () => {
-      toast.success("Network deleted successfully!")
+      toast.success("Réseau supprimé")
       queryClient.invalidateQueries({ queryKey: ["networks"] })
     },
   })

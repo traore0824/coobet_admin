@@ -127,58 +127,13 @@ export default function SettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Contact & Liens</CardTitle>
-              <CardDescription>Support et liens de paiement</CardDescription>
+              <CardTitle>Contacts</CardTitle>
+              <CardDescription>Support. Les liens de paiement sont dans Réseaux.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Téléphone WhatsApp</span>
                 <Badge variant="outline">{settings.whatsapp_phone || "N/A"}</Badge>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Lien Wave</span>
-                {settings.wave_default_link ? (
-                  <a
-                    href={settings.wave_default_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary hover:underline"
-                  >
-                    Voir
-                  </a>
-                ) : (
-                  <span className="text-sm text-muted-foreground">N/A</span>
-                )}
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Lien Orange</span>
-                {settings.orange_default_link ? (
-                  <a
-                    href={settings.orange_default_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary hover:underline"
-                  >
-                    Voir
-                  </a>
-                ) : (
-                  <span className="text-sm text-muted-foreground">N/A</span>
-                )}
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Lien MTN</span>
-                {settings.mtn_default_link ? (
-                  <a
-                    href={settings.mtn_default_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary hover:underline"
-                  >
-                    Voir
-                  </a>
-                ) : (
-                  <span className="text-sm text-muted-foreground">N/A</span>
-                )}
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-muted-foreground">Telegram</span>
