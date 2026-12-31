@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useUserAppIds, useDeleteUserAppId, type UserAppId, type UserAppIdFilters } from "@/hooks/useUserAppIds"
+import { PAGE_SIZE, useUserAppIds, useDeleteUserAppId, type UserAppId, type UserAppIdFilters } from "@/hooks/useUserAppIds"
 import { usePlatforms } from "@/hooks/usePlatforms"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,9 +10,15 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, Plus, Pencil, Trash2, Copy, Search } from "lucide-react"
-import { toast } from "react-hot-toast"
+import { Loader2, Plus, Pencil, Trash2, Search, MoreVertical } from "lucide-react"
 import { UserAppIdDialog } from "@/components/user-app-id-dialog"
+import { CopyButton } from "@/components/copy-button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,13 +31,13 @@ import {
 } from "@/components/ui/alert-dialog"
 
 export default function UserAppIdsPage() {
-  const [filters, setFilters] = useState<UserAppIdFilters>({
-    page: 1,
-    page_size: 10,
-  })
-
-  const { data: userAppIdsData, isLoading } = useUserAppIds(filters)
-  const { data: platformsData } = usePlatforms()
+  const [filters, setFilters] = useState<UserAppIdFilters>({})
+  const { data: userAppIdsData, isLoading, isPlaceholderData } = useUserAppIds(filters)
+  const userAppIds = userAppIdsData?.results
+  const page = filters.page || 1
+  const totalPages = Math.max(1, Math.ceil((userAppIdsData?.count || 0) / PAGE_SIZE))
+  const setPage = (next: number) => setFilters({ ...filters, page: next })
+  const { data: platforms } = usePlatforms({})
   const deleteUserAppId = useDeleteUserAppId()
 
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -65,15 +71,6 @@ export default function UserAppIdsPage() {
     }
   }
 
-  const handleCopy = async (betId: string) => {
-    try {
-      await navigator.clipboard.writeText(betId)
-      toast.success("ID copié dans le presse-papiers")
-    } catch (error) {
-      toast.error("Erreur lors de la copie")
-    }
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -93,7 +90,7 @@ export default function UserAppIdsPage() {
           <CardDescription>Rechercher et filtrer les IDs utilisateur app</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="search">Rechercher</Label>
               <div className="relative">
@@ -112,11 +109,7 @@ export default function UserAppIdsPage() {
               <Select
                 value={filters.app_name || "all"}
                 onValueChange={(value) =>
-                  setFilters({
-                    ...filters,
-                    app_name: value === "all" ? undefined : value,
-                    page: 1,
-                  })
+                  setFilters({ ...filters, app_name: value === "all" ? undefined : value, page: 1 })
                 }
               >
                 <SelectTrigger id="app_name">
@@ -124,7 +117,7 @@ export default function UserAppIdsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Toutes les Plateformes</SelectItem>
-                  {(platformsData?.results || []).map((platform) => (
+                  {platforms?.map((platform) => (
                     <SelectItem key={platform.id} value={platform.id}>
                       {platform.name}
                     </SelectItem>
@@ -138,89 +131,89 @@ export default function UserAppIdsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Liste des IDs Utilisateur App</CardTitle>
-          <CardDescription>Total : {userAppIdsData?.count || 0} IDs utilisateur app</CardDescription>
+          <div className="flex items-center justify-between">
+            <div className="space-y-1.5">
+              <CardTitle>Liste des IDs Utilisateur App</CardTitle>
+              <CardDescription>Total : {userAppIdsData?.count || 0} IDs utilisateur app</CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex justify-center py-8">
+            <div className="flex justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
-          ) : userAppIdsData && userAppIdsData.results && userAppIdsData.results.length > 0 ? (
-            <div className="space-y-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>ID Utilisateur App</TableHead>
-                    <TableHead>Nom de l'App</TableHead>
-                    <TableHead>Utilisateur Telegram</TableHead>
-                    <TableHead>Créé le</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {userAppIdsData.results.map((userAppId) => (
-                  <TableRow key={userAppId.id}>
-                    <TableCell className="font-medium">{userAppId.id}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline">{userAppId.user_app_id}</Badge>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6"
-                          onClick={() => handleCopy(userAppId.user_app_id)}
-                          title="Copier l'ID"
-                        >
-                          <Copy className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                    <TableCell>{userAppId.app_details?.name || userAppId.app_name}</TableCell>
-                    <TableCell>{userAppId.telegram_user || "-"}</TableCell>
-                    <TableCell>{new Date(userAppId.created_at).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(userAppId)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(userAppId)}>
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+          ) : userAppIds && userAppIds.length > 0 ? (
+            <>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>ID Utilisateur App</TableHead>
+                      <TableHead>Nom de l'App</TableHead>
+                      <TableHead>Crée le</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {userAppIds.map((userAppId, index) => (
+                      <TableRow key={userAppId.id}>
+                        <TableCell className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="font-mono">{userAppId.user_app_id}</Badge>
+                            <CopyButton value={userAppId.user_app_id} className="h-7 w-7" />
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-foreground">
+                          {userAppId.app_details?.name || userAppId.app_name || "-"}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-sm">{new Date(userAppId.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEdit(userAppId)}>
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Modifier
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDelete(userAppId)} className="text-destructive">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Supprimer
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
 
-              <div className="flex items-center justify-between">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-sm text-muted-foreground">
-                  Page {filters.page} sur {Math.ceil((userAppIdsData?.count || 0) / (filters.page_size || 10))}
+                  Page {page} sur {totalPages}
                 </div>
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setFilters({ ...filters, page: (filters.page || 1) - 1 })}
-                    disabled={!userAppIdsData?.previous}
-                  >
+                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page <= 1 || isPlaceholderData}>
                     Précédent
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setFilters({ ...filters, page: (filters.page || 1) + 1 })}
-                    disabled={!userAppIdsData?.next}
+                    onClick={() => setPage(page + 1)}
+                    disabled={!userAppIdsData?.next || isPlaceholderData}
                   >
                     Suivant
                   </Button>
                 </div>
               </div>
-            </div>
+            </>
           ) : (
-            <div className="text-center py-8 text-muted-foreground">Aucun ID utilisateur app trouvé</div>
+            <div className="text-center py-12 text-muted-foreground">Aucun ID utilisateur app trouvé</div>
           )}
         </CardContent>
       </Card>

@@ -36,7 +36,7 @@ interface SearchUserResponse {
 export function UserAppIdDialog({ open, onOpenChange, userAppId }: UserAppIdDialogProps) {
   const createUserAppId = useCreateUserAppId()
   const updateUserAppId = useUpdateUserAppId()
-  const { data: platforms, isLoading: platformsLoading } = usePlatforms()
+  const { data: platforms, isLoading: platformsLoading } = usePlatforms({})
 
   const [formData, setFormData] = useState<UserAppIdInput>({
     user_app_id: "",
@@ -186,8 +186,8 @@ export function UserAppIdDialog({ open, onOpenChange, userAppId }: UserAppIdDial
                   <SelectItem value="" disabled>
                     Chargement...
                   </SelectItem>
-                ) : platforms?.results && platforms.results.length > 0 ? (
-                  platforms.results.map((platform) => (
+                ) : platforms && platforms.length > 0 ? (
+                  platforms.map((platform) => (
                     <SelectItem key={platform.id} value={platform.id}>
                       {platform.name}
                     </SelectItem>

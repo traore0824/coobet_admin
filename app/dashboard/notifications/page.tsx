@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Loader2, Send, User, Users } from "lucide-react"
 import { useSendNotification } from "@/hooks/useNotifications"
-import { useNormalUsers } from "@/hooks/useNormalUsers"
+import { useUsers } from "@/hooks/use-profile"
 import { useDebounced } from "@/hooks/useDebounced"
 import { Confirmer } from "@/components/confirmer"
 import { EntetePage } from "@/components/entete-page"
@@ -30,14 +30,14 @@ export default function ExpeditionNotificationPage() {
   const [titre, setTitre] = useState("")
   const [contenu, setContenu] = useState("")
   const [confirmer, setConfirmer] = useState(false)
-  const { data, isFetching } = useNormalUsers({ search: useDebounced(texte.trim()) || undefined })
+  const { data, isFetching } = useUsers(useDebounced(texte.trim()))
   const clients: Client[] = data?.results ?? []
   const pret = Boolean(titre.trim() && contenu.trim() && (cible === "tous" || client))
 
   const expedier = () => {
     setConfirmer(false)
     envoyer.mutate(
-      { title: titre.trim(), content: contenu.trim(), user_id: cible === "un" && client ? client.id : undefined },
+      { title: titre.trim(), content: contenu.trim(), user_id: cible === "un" && client ? client.id : null },
       {
         onSuccess: () => {
           setTitre("")

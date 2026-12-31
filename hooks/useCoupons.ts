@@ -4,14 +4,32 @@ import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tansta
 import api from "@/lib/axios"
 import { useDebounced } from "@/hooks/useDebounced"
 import { toast } from "react-hot-toast"
-import type { Platform } from "./usePlatforms"
+
+export interface BetAppDetails {
+  id: string
+  name: string
+  image: string
+  enable: boolean
+  deposit_tuto_link: string | null
+  withdrawal_tuto_link: string | null
+  why_withdrawal_fail: string | null
+  order: number | null
+  city: string | null
+  street: string | null
+  minimun_deposit: number
+  max_deposit: number
+  minimun_with: number
+  max_win: number
+  active_for_deposit: boolean
+  active_for_with: boolean
+}
 
 export interface Coupon {
   id: number
   created_at: string
   code: string
   bet_app: string
-  bet_app_details?: Platform
+  bet_app_details: BetAppDetails
 }
 
 export interface CouponsResponse {
@@ -22,8 +40,8 @@ export interface CouponsResponse {
 }
 
 export interface CouponInput {
-  code: string
   bet_app: string
+  code: string
 }
 
 export interface CouponFilters {
@@ -39,13 +57,7 @@ export function useCoupons(input: CouponFilters = {}) {
     placeholderData: keepPreviousData,
     queryKey: ["coupons", filters],
     queryFn: async () => {
-      const params: Record<string, string | number> = {}
-      if (filters.page) params.page = filters.page
-      if (filters.page_size) params.page_size = filters.page_size
-      if (filters.search) params.search = filters.search
-      if (filters.bet_app) params.bet_app = filters.bet_app
-
-      const res = await api.get<CouponsResponse>("/mobcash/coupon", { params })
+      const res = await api.get<CouponsResponse>("/mobcash/coupon", { params: filters })
       return res.data
     },
   })
@@ -60,7 +72,7 @@ export function useCreateCoupon() {
       return res.data
     },
     onSuccess: () => {
-      toast.success("Coupon created successfully!")
+      toast.success("Coupon créé avec succès!")
       queryClient.invalidateQueries({ queryKey: ["coupons"] })
     },
   })
@@ -75,7 +87,7 @@ export function useUpdateCoupon() {
       return res.data
     },
     onSuccess: () => {
-      toast.success("Coupon updated successfully!")
+      toast.success("Coupon mis à jour avec succès!")
       queryClient.invalidateQueries({ queryKey: ["coupons"] })
     },
   })
@@ -89,7 +101,7 @@ export function useDeleteCoupon() {
       await api.delete(`/mobcash/coupon/${id}`)
     },
     onSuccess: () => {
-      toast.success("Coupon deleted successfully!")
+      toast.success("Coupon supprimé avec succès!")
       queryClient.invalidateQueries({ queryKey: ["coupons"] })
     },
   })

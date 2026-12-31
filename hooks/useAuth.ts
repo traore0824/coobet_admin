@@ -30,7 +30,10 @@ export function useLogin() {
         return
       }
       toast.success("Connexion réussie!")
-      router.push("/dashboard")
+      // Use window.location for full page reload to ensure cookies are available for middleware
+      setTimeout(() => {
+        window.location.href = "/dashboard"
+      }, 100)
     },
     onError: (error: any) => {
       // Error is already handled by axios interceptor
@@ -45,28 +48,23 @@ export function useLogout() {
   return useMutation({
     mutationFn: async () => {
       const refresh = localStorage.getItem("refresh_token")
-      await api.post("/auth/logout", refresh ? { refresh } : undefined)
+      // Call logout endpoint with optional refresh token
+      await api.post("/auth/logout", refresh ? { refresh } : {})
     },
     onSuccess: () => {
       clearAuthTokens()
-      const queryClient = (window as any).__query_client
-      if (queryClient) queryClient.clear()
       toast.success("Déconnexion réussie")
       router.push("/login")
-      // Force a window reload to be absolutely sure everything is reset
-      setTimeout(() => window.location.reload(), 100)
     },
     onError: () => {
       // Even if API call fails, clear tokens locally
       clearAuthTokens()
-      const queryClient = (window as any).__query_client
-      if (queryClient) queryClient.clear()
       router.push("/login")
-      setTimeout(() => window.location.reload(), 100)
     },
   })
 }
 
+// Update password for logged-in users
 interface UpdatePasswordPayload {
   old_password: string
   new_password: string
@@ -75,11 +73,17 @@ interface UpdatePasswordPayload {
 
 export function useUpdatePassword() {
   return useMutation({
-    mutationFn: async (data: UpdatePasswordPayload) => (await api.post("/auth/change_password", data)).data,
+    mutationFn: async (data: UpdatePasswordPayload) => {
+      const res = await api.post("/auth/change_password", data)
+      return res.data
+    },
     onSuccess: (data: any) => {
       // Le changement coupe toutes les sessions : on garde la nouvelle pour cet appareil.
       if (data?.access && data?.refresh) setAuthTokens({ access: data.access, refresh: data.refresh })
       toast.success("Mot de passe mis à jour avec succès!")
+    },
+    onError: (error: any) => {
+      console.error("Password update error:", error)
     },
   })
 }

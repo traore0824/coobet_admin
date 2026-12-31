@@ -22,6 +22,7 @@ import {
   YAxis,
 } from "recharts"
 import { PiggyBank, TrendingUp, Wallet } from "lucide-react"
+import { CONFIG } from "@/lib/config"
 
 function formatNumber(num: number): string {
   return new Intl.NumberFormat("fr-FR").format(num)
@@ -80,11 +81,11 @@ export default function MySoldePage() {
           Comptabilité
         </h2>
         <p className="text-muted-foreground">
-          Gains estimés, volumes par réseau et plateforme, et soldes approximatifs (Coobet)
+          Gains estimés, volumes par réseau et plateforme, et soldes approximatifs ({CONFIG.APP_NAME})
         </p>
       </div>
 
-      <Card className="border border-border/50">
+      <Card>
         <CardHeader>
           <CardTitle className="text-lg">Période</CardTitle>
           <CardDescription>Filtrer les transactions acceptées</CardDescription>
@@ -138,7 +139,7 @@ export default function MySoldePage() {
       ) : data ? (
         <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card className="border border-border/50">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Gains estimés
@@ -152,7 +153,7 @@ export default function MySoldePage() {
                 </p>
               </CardContent>
             </Card>
-            <Card className="border border-border/50">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Volume dépôts
@@ -166,7 +167,7 @@ export default function MySoldePage() {
                 </p>
               </CardContent>
             </Card>
-            <Card className="border border-border/50">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Volume retraits
@@ -182,7 +183,7 @@ export default function MySoldePage() {
                 </p>
               </CardContent>
             </Card>
-            <Card className="border border-border/50">
+            <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Transactions
@@ -197,7 +198,7 @@ export default function MySoldePage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="border border-border/50">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Par réseau</CardTitle>
               </CardHeader>
@@ -223,7 +224,7 @@ export default function MySoldePage() {
               </CardContent>
             </Card>
 
-            <Card className="border border-border/50">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Par plateforme</CardTitle>
               </CardHeader>
@@ -250,7 +251,7 @@ export default function MySoldePage() {
             </Card>
           </div>
 
-          <Card className="border border-border/50">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Détail par réseau</CardTitle>
             </CardHeader>
@@ -298,7 +299,7 @@ export default function MySoldePage() {
             </CardContent>
           </Card>
 
-          <Card className="border border-border/50">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Détail par plateforme</CardTitle>
               <CardDescription>Les commissions se règlent sur chaque plateforme, dans Plateformes.</CardDescription>
@@ -341,7 +342,7 @@ export default function MySoldePage() {
             </CardContent>
           </Card>
 
-          <Card className="border border-border/50">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Solde approximatif à une date</CardTitle>
               <CardDescription>

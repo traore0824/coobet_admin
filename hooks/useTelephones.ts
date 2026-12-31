@@ -6,103 +6,93 @@ import api from "@/lib/axios"
 import { toast } from "react-hot-toast"
 
 export interface Telephone {
-  id: number
-  created_at: string
-  phone: string
-  user: string | null
-  telegram_user: number | null
-  network: number
+    id: number
+    created_at: string
+    phone: string
+    user: string | null
+    network: number
 }
 
 export type TelephoneInput = {
-  phone: string
-  network: number
+    phone: string
+    network: number
 }
 
-export interface TelephonesResponse {
-  count: number
-  next: string | null
-  previous: string | null
-  results: Telephone[]
+export type phoneParams = {
+    page?: number
+    search?: string
+    network?: number
 }
 
-export interface TelephoneFilters {
-  page?: number
-  page_size?: number
-  search?: string
-  network?: number
+export const PAGE_SIZE = 20
+
+export interface TelephonePage {
+    count: number
+    next: string | null
+    previous: string | null
+    results: Telephone[]
 }
 
-export function useTelephones(input: TelephoneFilters = {}) {
-  const search = useDebounced(input.search)
-  const filters = { ...input, search }
-  return useQuery({
-    placeholderData: keepPreviousData,
-    queryKey: ["telephones", filters],
-    queryFn: async () => {
-      const params: Record<string, string | number> = {}
-      if (filters.page) params.page = filters.page
-      if (filters.page_size) params.page_size = filters.page_size
-      if (filters.search) params.search = filters.search
-      if (filters.network) params.network = filters.network
-
-      const res = await api.get<Telephone[] | TelephonesResponse>("/mobcash/user-phone/", { params })
-      
-      // Handle both array response and paginated response
-      if (Array.isArray(res.data)) {
-        return {
-          count: res.data.length,
-          next: null,
-          previous: null,
-          results: res.data,
-        } as TelephonesResponse
-      }
-      
-      return res.data as TelephonesResponse
-    },
-  })
+export function useTelephones(input: phoneParams = {}) {
+    const search = useDebounced(input.search)
+    const page = input.page || 1
+    return useQuery({
+        placeholderData: keepPreviousData,
+        queryKey: ["telephones", search, input.network, page],
+        queryFn: async () => {
+            const params: Record<string, string | number> = { page, page_size: PAGE_SIZE }
+            if (search) params.search = search
+            if (input.network) params.network = input.network
+            const res = await api.get<Telephone[] | TelephonePage>("/mobcash/user-phone/", { params })
+            // Un backend pas encore mis à jour renvoie la liste complète
+            if (Array.isArray(res.data)) {
+                return { count: res.data.length, next: null, previous: null, results: res.data }
+            }
+            return res.data
+        },
+    })
 }
 
 export function useCreateTelephone() {
-  const queryClient = useQueryClient()
+    const queryClient = useQueryClient()
 
-  return useMutation({
-    mutationFn: async (data: TelephoneInput) => {
-      const res = await api.post<Telephone>("/mobcash/user-phone/", data)
-      return res.data
-    },
-    onSuccess: () => {
-      toast.success("Telephone created successfully!")
-      queryClient.invalidateQueries({ queryKey: ["telephones"] })
-    },
-  })
+    return useMutation({
+        mutationFn: async (data: TelephoneInput) => {
+            const res = await api.post<Telephone>("/mobcash/user-phone/", data)
+            return res.data
+        },
+        onSuccess: () => {
+            toast.success("Téléphone créé avec succès!")
+            queryClient.invalidateQueries({ queryKey: ["telephones"] })
+        },
+    })
 }
 
 export function useUpdateTelephone() {
-  const queryClient = useQueryClient()
+    const queryClient = useQueryClient()
 
-  return useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: TelephoneInput }) => {
-      const res = await api.patch<Telephone>(`/mobcash/user-phone/${id}/`, data)
-      return res.data
-    },
-    onSuccess: () => {
-      toast.success("Telephone updated successfully!")
-      queryClient.invalidateQueries({ queryKey: ["telephones"] })
-    },
-  })
+    return useMutation({
+        mutationFn: async ({ id, data }: { id: number; data: TelephoneInput }) => {
+            const res = await api.patch<Telephone>(`/mobcash/user-phone/${id}/`, data)
+            return res.data
+        },
+        onSuccess: () => {
+            toast.success("Téléphone mis à jour avec succès!")
+            queryClient.invalidateQueries({ queryKey: ["telephones"] })
+        },
+    })
 }
 
 export function useDeleteTelephone() {
-  const queryClient = useQueryClient()
+    const queryClient = useQueryClient()
 
-  return useMutation({
-    mutationFn: async (id: number) => {
-      await api.delete(`/mobcash/user-phone/${id}/`)
-    },
-    onSuccess: () => {
-      toast.success("Telephone deleted successfully!")
-      queryClient.invalidateQueries({ queryKey: ["telephones"] })
-    },
-  })
+    return useMutation({
+        mutationFn: async (id: number) => {
+            await api.delete(`/mobcash/user-phone/${id}/`)
+        },
+        onSuccess: () => {
+            toast.success("Téléphone supprimé avec succès!")
+            queryClient.invalidateQueries({ queryKey: ["telephones"] })
+        },
+    })
 }

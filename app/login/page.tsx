@@ -2,8 +2,11 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { useLogin } from "@/hooks/useAuth"
+import { isAuthenticated } from "@/lib/auth"
+import { CONFIG } from "@/lib/config"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -18,6 +21,12 @@ export default function LoginPage() {
   const [totpStep, setTotpStep] = useState(false)
   const [totpCode, setTotpCode] = useState("")
   const login = useLogin()
+  const router = useRouter()
+
+  // Session déjà ouverte : droit au tableau de bord
+  useEffect(() => {
+    if (isAuthenticated()) router.replace("/dashboard")
+  }, [router])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -43,7 +52,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">COOBET Admin</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">{CONFIG.APP_NAME}</CardTitle>
           <CardDescription className="text-center">Saisissez vos identifiants pour accéder au tableau de bord</CardDescription>
         </CardHeader>
         <CardContent>

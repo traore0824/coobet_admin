@@ -123,8 +123,8 @@ export function UpdatePasswordDialog({ open, onOpenChange }: UpdatePasswordDialo
             <DialogContent className="max-w-md">
                 <DialogHeader>
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent">
-                            <ShieldCheck className="h-5 w-5 text-white" />
+                        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary">
+                            <ShieldCheck className="h-5 w-5 text-primary-foreground" />
                         </div>
                         <div>
                             <DialogTitle>Modifier le mot de passe</DialogTitle>
@@ -259,7 +259,6 @@ export function UpdatePasswordDialog({ open, onOpenChange }: UpdatePasswordDialo
                         <Button
                             type="submit"
                             disabled={updatePassword.isPending}
-                            className="bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 text-white shadow-lg shadow-primary/25"
                         >
                             {updatePassword.isPending ? (
                                 <>

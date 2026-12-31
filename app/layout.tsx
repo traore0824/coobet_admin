@@ -4,14 +4,15 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import ErrorBoundary from "@/components/ErrorBoundary"
+import { CONFIG } from "@/lib/config"
 import { Providers } from "@/components/providers"
 
 const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Tableau de Bord Admin COOBET",
-  description: "Tableau de bord administrateur pour la plateforme COOBET",
+  title: CONFIG.APP_TITLE,
+  description: CONFIG.APP_DESCRIPTION,
 }
 
 export default function RootLayout({

@@ -15,6 +15,10 @@ const VIDE = {
   enable: true,
   active_for_deposit: true,
   active_for_with: true,
+  manual_processing: false,
+  betmomo_token: "",
+  betmomo_email: "",
+  betmomo_password: "",
   minimun_deposit: "200",
   max_deposit: "100000",
   minimun_with: "300",
@@ -39,6 +43,9 @@ const SECRETS = [
   "hash",
   "cashdeskid",
   "cashierpass",
+  "betmomo_token",
+  "betmomo_email",
+  "betmomo_password",
 ] as const
 
 function depuis(p: Platform): Formulaire {
@@ -103,7 +110,7 @@ export function PlatformDialog({ open, onOpenChange, platform }: { open: boolean
     const data = versApi(f)
     const fini = { onSuccess: () => onOpenChange(false) }
     if (platform) modifier.mutate({ id: platform.id, data }, fini)
-    else creer.mutate(data, fini)
+    else creer.mutate({ data }, fini)
   }
 
   const champ = (cle: CleTexte, label: string, props: React.ComponentProps<typeof Input> = {}, aide?: string) => (
@@ -145,6 +152,15 @@ export function PlatformDialog({ open, onOpenChange, platform }: { open: boolean
         <Interrupteur id="p-enable" label="Affichée aux clients" checked={f.enable} onChange={(enable) => change({ enable })} />
         <Interrupteur id="p-dep" label="Dépôts ouverts" checked={f.active_for_deposit} onChange={(active_for_deposit) => change({ active_for_deposit })} />
         <Interrupteur id="p-ret" label="Retraits ouverts" checked={f.active_for_with} onChange={(active_for_with) => change({ active_for_with })} />
+        {platform && "manual_processing" in platform && (
+          <Interrupteur
+            id="p-man"
+            label="Traitement manuel"
+            aide="Un admin crédite ou paie lui-même chaque transaction."
+            checked={f.manual_processing}
+            onChange={(manual_processing) => change({ manual_processing })}
+          />
+        )}
       </Section>
 
       <Section titre="Limites (F)">
@@ -185,6 +201,20 @@ export function PlatformDialog({ open, onOpenChange, platform }: { open: boolean
           {champ("cashierpass", "Mot de passe caissier", secret)}
         </div>
       </Section>
+
+      {/* Seulement si le serveur de la marque connaît BetMomo */}
+      {platform && "has_betmomo_token" in platform && (
+        <Section titre="BetMomo">
+          <p className="text-sm text-muted-foreground">
+            {platform?.has_betmomo_token ? "Un token est déjà enregistré. Laissez vide pour le garder." : "À remplir seulement si la plateforme passe par BetMomo."}
+          </p>
+          {champ("betmomo_token", "Token", secret)}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {champ("betmomo_email", "Email du dealer", { autoComplete: "off" })}
+            {champ("betmomo_password", "Mot de passe du dealer", secret)}
+          </div>
+        </Section>
+      )}
     </Fenetre>
   )
 }

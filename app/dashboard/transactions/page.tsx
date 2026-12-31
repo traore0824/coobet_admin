@@ -1,15 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Loader2, Pencil, Plus, RefreshCw } from "lucide-react"
-import { useQueryClient } from "@tanstack/react-query"
-import {
-  useChangeTransactionStatus,
-  useCheckTransactionStatus,
-  useTransactions,
-  type ChangeTransactionStatusInput,
-  type Transaction,
-} from "@/hooks/useTransactions"
+import { CheckCircle2, MoreVertical, Pencil, Plus, RefreshCw, Search } from "lucide-react"
+import { useTransactions, useUpdateTransactionStatus, type Transaction } from "@/hooks/useTransactions"
 import { useNetworks } from "@/hooks/useNetworks"
 import { usePlatforms } from "@/hooks/usePlatforms"
 import { usePageFiltree } from "@/hooks/usePageFiltree"
@@ -22,7 +15,10 @@ import { PaginationListe } from "@/components/pagination-liste"
 import { FenetreStatut, STATUTS } from "@/components/statut-transaction"
 import { CreateTransactionDialog } from "@/components/create-transaction-dialog"
 import { Button } from "@/components/ui/button"
-import { ResultatVerification } from "@/components/resultat-verification"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { ShowStatusDialog } from "@/components/show-status-dialog"
+import { TransactionDetailsDialog } from "@/components/transaction-details-dialog"
+import { ACTION_LABEL, moneyAction, TransactionActionDialog, type TransactionAction } from "@/components/transactions/transaction-action-dialog"
 import { cn } from "@/lib/utils"
 
 const TAILLE = 20
@@ -39,11 +35,18 @@ export default function TransactionsPage() {
 
   const [creer, setCreer] = useState(false)
   const [choisie, setChoisie] = useState<Transaction | null>(null)
-  const [statutOuvert, setStatutOuvert] = useState(false)
-  const [reponse, setReponse] = useState<Record<string, unknown> | null>(null)
-  const changerStatut = useChangeTransactionStatus()
-  const verifier = useCheckTransactionStatus()
-  const queryClient = useQueryClient()
+  const [fenetre, setFenetre] = useState<"statut" | "verifier" | "details" | null>(null)
+  const [action, setAction] = useState<TransactionAction | null>(null)
+  const changerStatut = useUpdateTransactionStatus()
+  const ouvrir = (t: Transaction, f: NonNullable<typeof fenetre>) => {
+    setChoisie(t)
+    setFenetre(f)
+  }
+  const props = (f: NonNullable<typeof fenetre>) => ({
+    open: fenetre === f,
+    onOpenChange: (v: boolean) => setFenetre(v ? f : null),
+    transaction: choisie,
+  })
 
   return (
     <div className="space-y-6">
@@ -103,39 +106,39 @@ export default function TransactionsPage() {
             nomReseau={(id) => reseaux.find((r) => r.id === id)?.public_name ?? "Téléphone"}
             actions={(t) => (
               <>
-                {["pending", "init_payment", "error"].includes(t.status) && (
+                {moneyAction(t) && (
                   <Button
-                    variant="outline"
                     size="sm"
-                    disabled={verifier.isPending}
-                    onClick={() =>
-                      verifier.mutate(t.reference, {
-                        onSuccess: (r) => {
-                          setReponse(r.data ?? {})
-                          queryClient.invalidateQueries({ queryKey: ["transactions"] })
-                        },
-                      })
-                    }
+                    onClick={() => {
+                      setChoisie(t)
+                      setAction(moneyAction(t))
+                    }}
                   >
-                    {verifier.isPending && verifier.variables === t.reference ? (
-                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                    ) : (
-                      <RefreshCw className="mr-1.5 h-4 w-4" />
-                    )}
-                    Vérifier
+                    <CheckCircle2 className="mr-1.5 h-4 w-4" />
+                    {ACTION_LABEL[moneyAction(t)!]}
                   </Button>
                 )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setChoisie(t)
-                    setStatutOuvert(true)
-                  }}
-                >
+                <Button variant="outline" size="sm" onClick={() => ouvrir(t, "statut")}>
                   <Pencil className="mr-1.5 h-4 w-4" />
                   Statut
                 </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label="Autres actions">
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => ouvrir(t, "details")}>
+                      <Search className="mr-2 h-4 w-4" />
+                      Détails
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => ouvrir(t, "verifier")}>
+                      <RefreshCw className="mr-2 h-4 w-4" />
+                      Vérifier le paiement
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </>
             )}
           />
@@ -145,19 +148,15 @@ export default function TransactionsPage() {
 
       <CreateTransactionDialog open={creer} onOpenChange={setCreer} />
       <FenetreStatut
-        open={statutOuvert}
-        onOpenChange={setStatutOuvert}
-        transaction={choisie}
+        {...props("statut")}
         occupe={changerStatut.isPending}
-        onConfirmer={(status) =>
-          choisie &&
-          changerStatut.mutate(
-            { reference: choisie.reference, status: status as ChangeTransactionStatusInput["status"] },
-            { onSuccess: () => setStatutOuvert(false) },
-          )
+        onConfirmer={(new_status) =>
+          choisie && changerStatut.mutate({ reference: choisie.reference, new_status }, { onSuccess: () => setFenetre(null) })
         }
       />
-      <ResultatVerification reponse={reponse} onClose={() => setReponse(null)} />
+      <ShowStatusDialog {...props("verifier")} />
+      <TransactionDetailsDialog {...props("details")} />
+      <TransactionActionDialog action={action} transaction={choisie} onClose={() => setAction(null)} />
     </div>
   )
 }

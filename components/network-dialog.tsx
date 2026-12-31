@@ -1,5 +1,6 @@
 "use client"
 
+import { CONFIG } from "@/lib/config"
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
 import { useCreateNetwork, useUpdateNetwork, type Network, type NetworkInput } from "@/hooks/useNetworks"
@@ -33,7 +34,15 @@ const NOMS_API: Record<string, string> = {
   feexpay: "Feexpay",
 }
 
-const API_PROPOSEES = [{ value: "autopayer", label: "AutoPayer" }]
+// NEXT_PUBLIC_API_CHOICES="valeur:Nom,valeur:Nom"  ; SUPER PRO proposé sauf NEXT_PUBLIC_ENABLE_SUPERPRO=false
+const API_PROPOSEES = [
+  ...(CONFIG.SUPERPRO ? [{ value: "superpro", label: NOMS_API.superpro }] : []),
+  ...(process.env.NEXT_PUBLIC_API_CHOICES || "")
+    .split(",")
+    .map((c) => c.trim().split(":"))
+    .filter(([value]) => value && value !== "superpro")
+    .map(([value, label]) => ({ value, label: label || NOMS_API[value] || value })),
+]
 
 /** L'API déjà enregistrée reste toujours visible, même si elle n'est plus proposée. */
 function choixApi(actuelle: string) {
@@ -149,7 +158,7 @@ export function NetworkDialog({ open, onOpenChange, network }: NetworkDialogProp
       toast.error(typeof premier === "string" ? premier : "Le réseau n'a pas pu être enregistré")
     }
     if (network) updateNetwork.mutate({ id: network.id, data }, { onSuccess, onError })
-    else createNetwork.mutate(data, { onSuccess, onError })
+    else createNetwork.mutate({ data }, { onSuccess, onError })
   }
 
   return (

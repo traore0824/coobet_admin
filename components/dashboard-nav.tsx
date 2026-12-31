@@ -3,51 +3,15 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import {
-  Users,
-  Network,
-  Phone,
-  Award as IdCard,
-  Bell,
-  Gift,
-  ArrowLeftRight,
-  Settings,
-  LayoutDashboard,
-  Wallet,
-  Layers,
-  Bot,
-  Ticket,
-  Megaphone,
-  PiggyBank,
-  Smartphone,
-} from "lucide-react"
-
-const navItems = [
-  { href: "/dashboard", label: "Tableau de Bord", icon: LayoutDashboard },
-  { href: "/dashboard/users", label: "Utilisateurs", icon: Users },
-  // { href: "/dashboard/bot-users", label: "Utilisateurs Bot", icon: Users },
-  { href: "/dashboard/networks", label: "Réseaux", icon: Network },
-  { href: "/dashboard/telephones", label: "Téléphones", icon: Phone },
-  { href: "/dashboard/user-app-ids", label: "IDs Utilisateur", icon: IdCard },
-  { href: "/dashboard/notifications", label: "Expédition de notification", icon: Bell },
-  { href: "/dashboard/bonuses", label: "Bonus", icon: Gift },
-  { href: "/dashboard/transactions", label: "Transactions", icon: ArrowLeftRight },
-  // { href: "/dashboard/bot-transactions", label: "Transactions Bot", icon: Bot },
-  { href: "/dashboard/platforms", label: "Plateformes", icon: Layers },
-  { href: "/dashboard/my-solde", label: "Comptabilité", icon: PiggyBank },
-  // { href: "/dashboard/deposits", label: "Dépôts & Caisses", icon: Wallet },
-  { href: "/dashboard/coupons", label: "Coupons", icon: Ticket },
-  { href: "/dashboard/advertisements", label: "Annonces", icon: Megaphone },
-  { href: "/dashboard/applications", label: "Applications", icon: Smartphone },
-  { href: "/dashboard/settings", label: "Paramètres", icon: Settings },
-]
+import { CONFIG } from "@/lib/config"
+import { navItems } from "@/lib/navigation"
 
 export function DashboardNav({ onNavigate }: { onNavigate?: () => void } = {}) {
   const pathname = usePathname()
 
   return (
     <nav className="space-y-1">
-      {navItems.map((item) => {
+      {navItems.filter((i) => !i.feature || CONFIG.FEATURES[i.feature]).map((item) => {
         const Icon = item.icon
         const isActive = pathname === item.href
 

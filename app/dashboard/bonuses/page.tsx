@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { Plus } from "lucide-react"
 import { useBonuses } from "@/hooks/useBonuses"
 import { usePageFiltree } from "@/hooks/usePageFiltree"
 import { EntetePage } from "@/components/entete-page"
@@ -9,8 +8,7 @@ import { EtatListe, Recherche } from "@/components/filtres"
 import { PaginationListe } from "@/components/pagination-liste"
 import { ReglesBonus } from "@/components/regles-bonus"
 import { fcfa } from "@/components/statut-transaction"
-import { CreateBonusDialog } from "@/components/create-bonus-dialog"
-import { Button } from "@/components/ui/button"
+import { CreateBonusModal } from "@/components/bonuses/create-bonus-modal"
 import { cn } from "@/lib/utils"
 
 const TAILLE = 20
@@ -19,15 +17,11 @@ export default function BonusesPage() {
   const [search, setSearch] = useState("")
   const [page, setPage] = usePageFiltree({ search })
   const { data, isLoading, isError, isPlaceholderData } = useBonuses({ search: search || undefined, page, page_size: TAILLE })
-  const [creer, setCreer] = useState(false)
 
   return (
     <div className="space-y-6">
       <EntetePage titre="Bonus" sousTitre="Règles et bonus donnés aux clients">
-        <Button onClick={() => setCreer(true)}>
-          <Plus className="mr-2 h-4 w-4" />
-          Donner un bonus
-        </Button>
+        <CreateBonusModal />
       </EntetePage>
 
       <ReglesBonus />
@@ -51,7 +45,6 @@ export default function BonusesPage() {
           <PaginationListe page={page} taille={TAILLE} total={data?.count ?? 0} onPage={setPage} />
         </EtatListe>
       </div>
-      <CreateBonusDialog open={creer} onOpenChange={setCreer} />
     </div>
   )
 }

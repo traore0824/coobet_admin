@@ -19,52 +19,101 @@ export interface LoginResponse {
 }
 
 export function setAuthTokens(tokens: { access: string; refresh: string }) {
-  // Set cookies for server-side access
-  const isProduction = process.env.NODE_ENV === 'production'
-  const cookieOptions = isProduction 
-    ? 'path=/; max-age=604800; secure; samesite=strict' // 7 days
-    : 'path=/; max-age=604800; samesite=strict' // 7 days, no secure in dev
+  // Safety check for browser environment
+  if (typeof window === 'undefined') {
+    return
+  }
   
-  document.cookie = `access_token=${tokens.access}; ${cookieOptions}`
-  document.cookie = `refresh_token=${tokens.refresh}; path=/; max-age=2592000; ${isProduction ? 'secure; ' : ''}samesite=strict` // 30 days
-  
-  // Also store in localStorage for client-side access
-  localStorage.setItem("access_token", tokens.access)
-  localStorage.setItem("refresh_token", tokens.refresh)
+  try {
+    // Set cookies for server-side access
+    const isProduction = process.env.NODE_ENV === 'production'
+    const cookieOptions = isProduction 
+      ? 'path=/; max-age=604800; secure; samesite=strict' // 7 days
+      : 'path=/; max-age=604800; samesite=strict' // 7 days, no secure in dev
+    
+    document.cookie = `access_token=${tokens.access}; ${cookieOptions}`
+    document.cookie = `refresh_token=${tokens.refresh}; path=/; max-age=2592000; ${isProduction ? 'secure; ' : ''}samesite=strict` // 30 days
+    
+    // Also store in localStorage for client-side access
+    localStorage.setItem("access_token", tokens.access)
+    localStorage.setItem("refresh_token", tokens.refresh)
+  } catch (error) {
+    console.error("Error setting auth tokens:", error)
+  }
 }
 
 export function getAuthTokens() {
-  return {
-    access: localStorage.getItem("access_token"),
-    refresh: localStorage.getItem("refresh_token"),
+  // Safety check for browser environment
+  if (typeof window === 'undefined') {
+    return { access: null, refresh: null }
+  }
+  
+  try {
+    return {
+      access: localStorage.getItem("access_token"),
+      refresh: localStorage.getItem("refresh_token"),
+    }
+  } catch (error) {
+    console.error("Error accessing localStorage:", error)
+    return { access: null, refresh: null }
   }
 }
 
 export function clearAuthTokens() {
-  // Clear all cookies (to be safe, though specific removal is usually enough)
-  const cookies = document.cookie.split(";")
-
-  for (let i = 0; i < cookies.length; i++) {
-    const cookie = cookies[i]
-    const eqPos = cookie.indexOf("=")
-    const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie
-    document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"
+  // Safety check for browser environment
+  if (typeof window === 'undefined') {
+    return
   }
-
-  // Clear all storage
-  localStorage.clear()
-  sessionStorage.clear()
+  
+  try {
+    // Clear cookies
+    document.cookie = "access_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT"
+    document.cookie = "refresh_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT"
+    
+    // Clear localStorage
+    localStorage.removeItem("access_token")
+    localStorage.removeItem("refresh_token")
+    localStorage.removeItem("user_data")
+  } catch (error) {
+    console.error("Error clearing tokens:", error)
+  }
 }
 
 export function setUserData(data: LoginResponse["data"]) {
-  localStorage.setItem("user_data", JSON.stringify(data))
+  if (typeof window === 'undefined') {
+    return
+  }
+  
+  try {
+    localStorage.setItem("user_data", JSON.stringify(data))
+  } catch (error) {
+    console.error("Error setting user data:", error)
+  }
 }
 
 export function getUserData(): LoginResponse["data"] | null {
-  const data = localStorage.getItem("user_data")
-  return data ? JSON.parse(data) : null
+  if (typeof window === 'undefined') {
+    return null
+  }
+  
+  try {
+    const data = localStorage.getItem("user_data")
+    return data ? JSON.parse(data) : null
+  } catch (error) {
+    console.error("Error getting user data:", error)
+    return null
+  }
 }
 
 export function isAuthenticated(): boolean {
-  return !!getAuthTokens().access
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  try {
+    return !!getAuthTokens().access
+  } catch (error) {
+    console.error("Error checking authentication:", error)
+    return false
+  }
 }

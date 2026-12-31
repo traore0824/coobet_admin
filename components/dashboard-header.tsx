@@ -16,6 +16,7 @@ import { KeyRound, LogOut, Moon, Sun, Menu } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useEffect, useState } from "react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { CONFIG } from "@/lib/config"
 import { DashboardNav } from "@/components/dashboard-nav"
 import { UpdatePasswordDialog } from "@/components/update-password-dialog"
 
@@ -54,7 +55,7 @@ export function DashboardHeader() {
           </Sheet>
 
           <div>
-            <h1 className="text-xl font-bold">COOBET Admin</h1>
+            <h1 className="text-xl font-bold">{CONFIG.APP_NAME}</h1>
             <p className="text-sm text-muted-foreground">Gérez votre plateforme</p>
           </div>
         </div>

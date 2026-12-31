@@ -1,10 +1,11 @@
 "use client"
 
+import { toast } from "react-hot-toast"
 import type React from "react"
 
-import { useState, useEffect, useRef } from "react"
-import { useCreateAdvertisement, useUpdateAdvertisement, type Advertisement, type AdvertisementInput } from "@/hooks/useAdvertisements"
-import api from "@/lib/axios"
+import { useState } from "react"
+import { useCreateAdvertisement, useUpdateAdvertisement, type AdvertisementInput, type Advertisement } from "@/hooks/useAdvertisements"
+import { uploadFile } from "@/lib/upload"
 import {
   Dialog,
   DialogContent,
@@ -16,215 +17,195 @@ import {
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { Loader2, Upload, X } from "lucide-react"
-import { toast } from "react-hot-toast"
+import { FileInput } from "@/components/ui/file-input"
+import { Loader2 } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { useEffect } from "react"
 
 interface AdvertisementDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  advertisement?: Advertisement
+  advertisement?: Advertisement | null
 }
 
 export function AdvertisementDialog({ open, onOpenChange, advertisement }: AdvertisementDialogProps) {
   const createAdvertisement = useCreateAdvertisement()
   const updateAdvertisement = useUpdateAdvertisement()
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const [formData, setFormData] = useState<AdvertisementInput>({
-    image: "",
-    enable: true,
-  })
-
-  const [preview, setPreview] = useState<string>("")
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [enable, setEnable] = useState(true)
   const [isUploading, setIsUploading] = useState(false)
 
+  const isEditing = !!advertisement
+
+  const getImageUrl = (url: string) => {
+    if (!url) return null
+    if (url.startsWith("http")) return url
+    return `https://api.zefast.net${url.startsWith("/") ? "" : "/"}${url}`
+  }
+
   useEffect(() => {
-    if (advertisement) {
-      setFormData({
-        image: advertisement.image,
-        enable: advertisement.enable,
-      })
-      setPreview(advertisement.image)
+    if (open) {
+      if (advertisement) {
+        setPreviewUrl(getImageUrl(advertisement.image))
+        setEnable(advertisement.enable)
+      } else {
+        setPreviewUrl(null)
+        setEnable(true)
+      }
+      setSelectedFile(null)
+    }
+  }, [open, advertisement])
+
+  const handleFileChange = (file: File | null) => {
+    setSelectedFile(file)
+    if (file) {
+      // Create preview URL
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setPreviewUrl(reader.result as string)
+      }
+      reader.readAsDataURL(file)
     } else {
-      setFormData({
-        image: "",
-        enable: true,
-      })
-      setPreview("")
+      if (!isEditing) {
+        setPreviewUrl(null)
+      } else {
+        setPreviewUrl(advertisement?.image || null)
+      }
     }
-  }, [advertisement])
+  }
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
 
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
-      toast.error("Veuillez sélectionner un fichier image")
+    if (!selectedFile && !isEditing) {
+      toast.error("Veuillez sélectionner une image")
       return
     }
-
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("La taille de l'image doit être inférieure à 5MB")
-      return
-    }
-
-    setIsUploading(true)
 
     try {
-      const uploadData = new FormData()
-      uploadData.append("file", file)
+      setIsUploading(true)
 
-      const response = await api.post("/mobcash/upload", uploadData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      })
+      let imageUrl = advertisement?.image || ""
 
-      const imageUrl = response.data?.file
-      if (!imageUrl) {
-        throw new Error("La réponse de l'API ne contient pas de clé 'file'")
+      if (selectedFile) {
+        // Upload file first
+        imageUrl = await uploadFile(selectedFile)
       }
 
-      setFormData((prev) => ({ ...prev, image: imageUrl }))
-      setPreview(imageUrl)
-      toast.success("Image téléchargée avec succès")
-    } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.response?.data?.error || "Erreur lors du téléchargement de l'image")
+      const formData: AdvertisementInput = {
+        image: imageUrl,
+        enable,
+      }
+
+      if (isEditing && advertisement) {
+        updateAdvertisement.mutate(
+          { id: advertisement.id, data: formData },
+          {
+            onSuccess: () => {
+              onOpenChange(false)
+            },
+          }
+        )
+      } else {
+        createAdvertisement.mutate(formData, {
+          onSuccess: () => {
+            onOpenChange(false)
+          },
+        })
+      }
+    } catch (error) {
+      // Error is already handled by uploadFile
     } finally {
       setIsUploading(false)
     }
   }
 
-  const handleRemoveImage = () => {
-    setFormData({ ...formData, image: "" })
-    setPreview("")
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ""
-    }
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (advertisement) {
-      updateAdvertisement.mutate(
-        { id: advertisement.id, data: formData },
-        {
-          onSuccess: () => onOpenChange(false),
-        },
-      )
-    } else {
-      createAdvertisement.mutate(formData, {
-        onSuccess: () => {
-          onOpenChange(false)
-          setFormData({ image: "", enable: true })
-          setPreview("")
-          if (fileInputRef.current) {
-            fileInputRef.current.value = ""
-          }
-        },
-      })
-    }
+  const handleDialogClose = (open: boolean) => {
+    onOpenChange(open)
   }
 
   const isPending = createAdvertisement.isPending || updateAdvertisement.isPending || isUploading
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={handleDialogClose}>
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{advertisement ? "Modifier l'Annonce" : "Créer une Annonce"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Modifier la Publicité" : "Créer une Publicité"}</DialogTitle>
           <DialogDescription>
-            {advertisement ? "Mettez à jour les informations de l'annonce." : "Ajoutez une nouvelle annonce au système."}
+            {isEditing ? "Modifiez les détails de la publicité" : "Ajoutez une nouvelle publicité avec une image"}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="image">Image *</Label>
-            <div className="space-y-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-                id="image-upload"
-                disabled={isPending || isUploading}
-              />
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isPending || isUploading}
-                  className="w-full"
-                >
-                  {isUploading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Upload...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="mr-2 h-4 w-4" />
-                      {preview ? "Changer l'image" : "Télécharger une image"}
-                    </>
-                  )}
-                </Button>
-                {preview && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={handleRemoveImage}
-                    disabled={isPending || isUploading}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                )}
+          <FileInput
+            label="Image *"
+            accept="image/*"
+            maxSize={5 * 1024 * 1024}
+            onFileChange={handleFileChange}
+            previewUrl={previewUrl}
+            description="Formats acceptés: JPG, PNG, GIF (max 5MB)"
+            disabled={isPending}
+            required={!isEditing}
+          />
+
+          {isEditing && advertisement && (
+            <div className="grid grid-cols-2 gap-4 py-4 border-t border-b border-border">
+              <div className="space-y-1">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">ID</span>
+                <p className="text-sm font-mono bg-muted p-2 rounded">{advertisement.id}</p>
               </div>
-              {preview && (
-                <div className="relative mt-2">
-                  <img
-                    src={preview}
-                    alt="Preview"
-                    className="w-full h-48 object-contain border rounded-md bg-muted"
-                  />
+              <div className="space-y-1">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Statut Actuel</span>
+                <div>
+                  <Badge variant={advertisement.enable ? "default" : "secondary"}>
+                    {advertisement.enable ? "Actif" : "Inactif"}
+                  </Badge>
                 </div>
-              )}
-              {!preview && formData.image && (
-                <p className="text-sm text-muted-foreground">Image sélectionnée mais non affichée</p>
-              )}
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Créé le</span>
+                <p className="text-sm text-foreground">
+                  {advertisement.created_at ? new Date(advertisement.created_at).toLocaleString() : "N/A"}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Mis à jour le</span>
+                <p className="text-sm text-foreground">
+                  {advertisement.updated_at ? new Date(advertisement.updated_at).toLocaleString() : "N/A"}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex items-center justify-between space-x-2">
-            <Label htmlFor="enable">Activer</Label>
+            <Label htmlFor="enable">Activer la publicité</Label>
             <Switch
               id="enable"
-              checked={formData.enable}
-              onCheckedChange={(checked) => setFormData({ ...formData, enable: checked })}
+              checked={enable}
+              onCheckedChange={setEnable}
               disabled={isPending}
             />
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleDialogClose(false)}
+              disabled={isPending}
+            >
               Annuler
             </Button>
-            <Button type="submit" disabled={isPending || !formData.image}>
+            <Button type="submit" disabled={isPending || (!selectedFile && !isEditing)}>
               {isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {advertisement ? "Mise à jour..." : "Création..."}
+                  {isUploading ? "Téléchargement..." : isEditing ? "Modification..." : "Création..."}
                 </>
-              ) : advertisement ? (
-                "Mettre à jour"
               ) : (
-                "Créer"
+                isEditing ? "Modifier la Publicité" : "Créer la Publicité"
               )}
             </Button>
           </DialogFooter>

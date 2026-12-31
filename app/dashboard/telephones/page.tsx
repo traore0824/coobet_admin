@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useTelephones, useDeleteTelephone, type Telephone, type TelephoneFilters } from "@/hooks/useTelephones"
+import { PAGE_SIZE, useTelephones, useDeleteTelephone, type Telephone, type phoneParams } from "@/hooks/useTelephones"
 import { useNetworks } from "@/hooks/useNetworks"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,8 +10,15 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, Plus, Pencil, Trash2, Search } from "lucide-react"
+import { Loader2, Plus, Pencil, Trash2, Search, MoreVertical } from "lucide-react"
 import { TelephoneDialog } from "@/components/telephone-dialog"
+import { CopyButton } from "@/components/copy-button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,13 +31,13 @@ import {
 } from "@/components/ui/alert-dialog"
 
 export default function TelephonesPage() {
-  const [filters, setFilters] = useState<TelephoneFilters>({
-    page: 1,
-    page_size: 10,
-  })
-
-  const { data: telephonesData, isLoading } = useTelephones(filters)
-  const { data: networksData } = useNetworks()
+  const [filters, setFilters] = useState<phoneParams>({})
+  const { data: telephonesData, isLoading, isPlaceholderData } = useTelephones(filters)
+  const telephones = telephonesData?.results
+  const page = filters.page || 1
+  const totalPages = Math.max(1, Math.ceil((telephonesData?.count || 0) / PAGE_SIZE))
+  const setPage = (next: number) => setFilters({ ...filters, page: next })
+  const { data: networks } = useNetworks()
   const deleteTelephone = useDeleteTelephone()
 
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -65,8 +72,7 @@ export default function TelephonesPage() {
   }
 
   const getNetworkName = (networkId: number) => {
-    const networks = networksData?.results || []
-    return networks.find((n) => n.id === networkId)?.public_name || "Unknown"
+    return networks?.find((n) => n.id === networkId)?.public_name || "Unknown"
   }
 
   return (
@@ -105,23 +111,17 @@ export default function TelephonesPage() {
             <div className="space-y-2">
               <Label htmlFor="network">Réseau</Label>
               <Select
-                value={filters.network?.toString() || "all"}
-                onValueChange={(value) =>
-                  setFilters({
-                    ...filters,
-                    network: value === "all" ? undefined : Number.parseInt(value),
-                    page: 1,
-                  })
-                }
+                value={filters.network ? String(filters.network) : "all"}
+                onValueChange={(v) => setFilters({ ...filters, network: v === "all" ? undefined : Number(v), page: 1 })}
               >
                 <SelectTrigger id="network">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous les Réseaux</SelectItem>
-                  {(networksData?.results || []).map((network) => (
-                    <SelectItem key={network.id} value={network.id.toString()}>
-                      {network.public_name}
+                  <SelectItem value="all">Tous les réseaux</SelectItem>
+                  {networks?.map((n) => (
+                    <SelectItem key={n.id} value={String(n.id)}>
+                      {n.public_name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -133,78 +133,87 @@ export default function TelephonesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Liste des Téléphones</CardTitle>
-          <CardDescription>Total : {telephonesData?.count || 0} téléphones</CardDescription>
+          <div className="flex items-center justify-between">
+            <div className="space-y-1.5">
+              <CardTitle>Liste des Téléphones</CardTitle>
+              <CardDescription>Total : {telephonesData?.count || 0} téléphones</CardDescription>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="flex justify-center py-8">
+            <div className="flex justify-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
-          ) : telephonesData && telephonesData.results && telephonesData.results.length > 0 ? (
-            <div className="space-y-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Numéro de Téléphone</TableHead>
-                    <TableHead>Réseau</TableHead>
-                    <TableHead>Utilisateur Telegram</TableHead>
-                    <TableHead>Créé le</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {telephonesData.results.map((telephone) => (
-                    <TableRow key={telephone.id}>
-                      <TableCell className="font-medium">{telephone.id}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{telephone.phone}</Badge>
-                      </TableCell>
-                      <TableCell>{getNetworkName(telephone.network)}</TableCell>
-                      <TableCell>{telephone.telegram_user || "-"}</TableCell>
-                      <TableCell>{new Date(telephone.created_at).toLocaleDateString()}</TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => handleEdit(telephone)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleDelete(telephone)}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        </div>
-                      </TableCell>
+          ) : telephones && telephones.length > 0 ? (
+            <>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Numéro de Téléphone</TableHead>
+                      <TableHead>Réseau</TableHead>
+                      <TableHead>Créé le</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {telephones.map((telephone, index) => (
+                      <TableRow key={telephone.id}>
+                        <TableCell className="text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline">{telephone.phone}</Badge>
+                            <CopyButton value={telephone.phone} />
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-foreground">{getNetworkName(telephone.network)}</TableCell>
+                        <TableCell className="text-muted-foreground text-sm">{new Date(telephone.created_at).toLocaleDateString()}</TableCell>
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEdit(telephone)}>
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Modifier
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDelete(telephone)} className="text-destructive">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Supprimer
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
 
-              <div className="flex items-center justify-between">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-sm text-muted-foreground">
-                  Page {filters.page} sur {Math.ceil((telephonesData?.count || 0) / (filters.page_size || 10))}
+                  Page {page} sur {totalPages}
                 </div>
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setFilters({ ...filters, page: (filters.page || 1) - 1 })}
-                    disabled={!telephonesData?.previous}
-                  >
+                  <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page <= 1 || isPlaceholderData}>
                     Précédent
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setFilters({ ...filters, page: (filters.page || 1) + 1 })}
-                    disabled={!telephonesData?.next}
+                    onClick={() => setPage(page + 1)}
+                    disabled={!telephonesData?.next || isPlaceholderData}
                   >
                     Suivant
                   </Button>
                 </div>
               </div>
-            </div>
+            </>
           ) : (
-            <div className="text-center py-8 text-muted-foreground">Aucun téléphone trouvé</div>
+            <div className="text-center py-12 text-muted-foreground">Aucun téléphone trouvé</div>
           )}
         </CardContent>
       </Card>

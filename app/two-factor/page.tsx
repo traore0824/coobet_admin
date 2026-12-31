@@ -112,8 +112,8 @@ export default function TwoFactorSetupPage() {
     step === "password" ? "Choisissez un nouveau mot de passe" : "Activez la double authentification"
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border/50 bg-card/50 p-8 shadow-2xl backdrop-blur-sm">
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card/50 p-8 shadow-2xl backdrop-blur-sm">
         <div className="mb-6 space-y-2 text-center">
           {step === "password" ? (
             <KeyRound className="mx-auto h-10 w-10 text-primary" />
@@ -130,7 +130,7 @@ export default function TwoFactorSetupPage() {
 
         {step === "loading" && (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         )}
 

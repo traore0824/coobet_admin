@@ -25,6 +25,7 @@ import {
   DollarSign,
 } from "lucide-react"
 import { useDashboardStats } from "@/hooks/useDashboardStats"
+import { CONFIG } from "@/lib/config"
 import { FiltrePeriode, useFiltrePeriode } from "@/components/filtre-periode"
 
 function formatNumber(value: number | undefined | null) {
@@ -52,7 +53,7 @@ export default function DashboardPage() {
     <div className={`space-y-6 ${isPlaceholderData ? "opacity-60" : ""}`}>
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Tableau de Bord</h2>
-        <p className="text-muted-foreground">Bienvenue sur le tableau de bord administrateur COOBET</p>
+        <p className="text-muted-foreground">Bienvenue sur le tableau de bord administrateur {CONFIG.APP_NAME.replace(/\s*Admin$/i, "")}</p>
       </div>
 
       <FiltrePeriode f={periode} />

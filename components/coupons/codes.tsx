@@ -69,7 +69,7 @@ export function CodesCoupon() {
         <PaginationListe page={page} taille={TAILLE} total={data?.count ?? 0} onPage={setPage} />
       </EtatListe>
 
-      <CouponDialog open={ouvert} onOpenChange={setOuvert} coupon={edite} />
+      <CouponDialog open={ouvert} onOpenChange={setOuvert} coupon={edite ?? null} />
       <Confirmer
         open={Boolean(aSupprimer)}
         onClose={() => setASupprimer(null)}
