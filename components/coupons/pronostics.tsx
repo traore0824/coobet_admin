@@ -70,15 +70,16 @@ export function Pronostics() {
         />
       </div>
 
-      <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-5", isPlaceholderData && "opacity-60")}>
+      <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-6", isPlaceholderData && "opacity-60")}>
         {[
           ["Pronostics", s?.total ?? 0],
           ["Gagnés", s?.won ?? 0],
           ["Perdus", s?.lost ?? 0],
           ["En attente", s?.pending ?? 0],
-          ["Réussite", s?.win_rate == null ? "—" : `${s.win_rate} %`],
+          ["Réussite", s?.win_rate == null ? "—" : `${s.win_rate.toLocaleString("fr-FR")} %`],
+          ["Chance annoncée", s?.announced_rate == null ? "—" : `${s.announced_rate.toLocaleString("fr-FR")} %`],
         ].map(([label, valeur]) => (
-          <Card key={label} className="gap-1 p-4 last:col-span-2 lg:last:col-span-1">
+          <Card key={label} className="gap-1 p-4">
             <p className="text-xs text-muted-foreground">{label}</p>
             <p className="text-2xl font-semibold tabular-nums">{valeur}</p>
           </Card>
@@ -110,7 +111,7 @@ export function Pronostics() {
                 <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{p.best_market_label}</p>
-                    <p className="text-xs text-muted-foreground">{(p.best_market_prob * 100).toFixed(0)} % de chance{p.model_version === null && " · ajouté à la main"}</p>
+                    <p className="text-xs text-muted-foreground">{(p.best_market_prob * 100).toFixed(0)} % de chance{p.odd && ` · cote ${p.odd.toLocaleString("fr-FR")}`}{p.model_version === null && " · ajouté à la main"}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {!p.is_published && <EyeOff aria-label="Masqué aux clients" className="h-4 w-4 text-muted-foreground" />}

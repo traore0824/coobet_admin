@@ -49,6 +49,8 @@ export interface PredictionAdminRow {
   locked_at: string | null
   settled_at: string | null
   model_version: string | null
+  /** Cote moyenne au moment du pronostic */
+  odd: number | null
 }
 
 export interface PredictionsSummary {
@@ -59,6 +61,8 @@ export interface PredictionsSummary {
   void: number
   published: number
   win_rate: number | null
+  /** Chance moyenne annoncée aux clients, à comparer à win_rate */
+  announced_rate: number | null
 }
 
 export interface PredictionsParams {
