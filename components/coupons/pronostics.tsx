@@ -31,6 +31,16 @@ const jour = (iso?: string) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
+function Equipe({ nom, logo }: { nom: string; logo: string }) {
+  return (
+    <span className="flex min-w-0 flex-col items-center gap-1.5 text-center text-sm font-medium">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {logo ? <img src={logo} alt="" loading="lazy" className="h-9 w-9 object-contain" /> : <span className="h-9 w-9 rounded-full bg-muted" />}
+      {nom}
+    </span>
+  )
+}
+
 export function Pronostics() {
   const periode = useFiltrePeriode()
   const [resultat, setResultat] = useState<PredictionOutcome | undefined>()
@@ -97,7 +107,7 @@ export function Pronostics() {
                   </span>
                 </div>
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                  <span className="text-sm font-medium">{p.home.name}</span>
+                  <Equipe nom={p.home.name} logo={p.home.logo} />
                   <span className="text-center">
                     <span className="block text-lg font-semibold tabular-nums">
                       {p.score_home ?? "–"} : {p.score_away ?? "–"}
@@ -106,7 +116,7 @@ export function Pronostics() {
                       {p.status === "live" && p.minute ? `${p.minute}'` : ETATS[p.status as keyof typeof ETATS] || p.status}
                     </span>
                   </span>
-                  <span className="text-right text-sm font-medium">{p.away.name}</span>
+                  <Equipe nom={p.away.name} logo={p.away.logo} />
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
                   <div className="min-w-0">
