@@ -1,7 +1,8 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import api from "@/lib/axios"
+import type { Dates } from "@/components/filtre-periode"
 
 export interface DashboardStatsResponse {
   dashboard_stats: {
@@ -18,10 +19,7 @@ export interface DashboardStatsResponse {
     total_transactions: number
     transactions_by_app: Record<
       string,
-      {
-        count: number
-        total_amount: number
-      }
+      Record<string, { count: number; total_amount: number }>
     >
     balance_bizao: number
     deposits_bizao: {
@@ -121,11 +119,12 @@ export interface DashboardStatsResponse {
   }
 }
 
-export function useDashboardStats() {
+export function useDashboardStats(dates: Dates = {}) {
   return useQuery({
-    queryKey: ["dashboard-stats"],
+    placeholderData: keepPreviousData,
+    queryKey: ["dashboard-stats", dates],
     queryFn: async () => {
-      const res = await api.get<DashboardStatsResponse>("/mobcash/statistics")
+      const res = await api.get<DashboardStatsResponse>("/mobcash/statistics", { params: dates })
       return res.data
     },
   })

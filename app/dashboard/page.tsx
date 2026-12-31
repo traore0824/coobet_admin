@@ -14,7 +14,6 @@ import {
   Network,
   Users,
   Wallet,
-  Bot,
   Gift,
   TrendingUp,
   CreditCard,
@@ -26,6 +25,7 @@ import {
   DollarSign,
 } from "lucide-react"
 import { useDashboardStats } from "@/hooks/useDashboardStats"
+import { FiltrePeriode, useFiltrePeriode } from "@/components/filtre-periode"
 
 function formatNumber(value: number | undefined | null) {
   if (value === undefined || value === null || Number.isNaN(value)) return "-"
@@ -38,7 +38,8 @@ function formatCurrency(value: number | undefined | null) {
 }
 
 export default function DashboardPage() {
-  const { data, isLoading, isError } = useDashboardStats()
+  const periode = useFiltrePeriode()
+  const { data, isLoading, isError, isPlaceholderData } = useDashboardStats(periode.dates)
 
   const stats = data?.dashboard_stats
   const transactionsByApp = stats?.transactions_by_app ?? {}
@@ -48,11 +49,13 @@ export default function DashboardPage() {
   const referral = data?.referral_system
 
   return (
-    <div className="space-y-6">
+    <div className={`space-y-6 ${isPlaceholderData ? "opacity-60" : ""}`}>
       <div>
         <h2 className="text-3xl font-bold tracking-tight">Tableau de Bord</h2>
         <p className="text-muted-foreground">Bienvenue sur le tableau de bord administrateur COOBET</p>
       </div>
+
+      <FiltrePeriode f={periode} />
 
       {isError && (
         <div className="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
@@ -89,14 +92,14 @@ export default function DashboardPage() {
               {isLoading ? "…" : formatNumber(stats?.total_transactions)}
             </div>
             <p className="text-xs text-muted-foreground">
-              {isLoading ? "Chargement..." : "Toutes transactions confondues"}
+              {isLoading ? "Chargement..." : periode.filtre ? "Sur la période, tous statuts" : "Tous statuts confondus"}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Solde Net</CardTitle>
+            <CardTitle className="text-sm font-medium">Solde de caisse</CardTitle>
             <Wallet className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -106,9 +109,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">
               {isLoading
                 ? "Chargement..."
-                : `${formatCurrency(volume?.deposits?.total_amount)} dépôts / ${formatCurrency(
-                    volume?.withdrawals?.total_amount,
-                  )} retraits`}
+                : "Argent disponible en ce moment pour les dépôts"}
             </p>
           </CardContent>
         </Card>
@@ -123,49 +124,11 @@ export default function DashboardPage() {
               {isLoading ? "…" : formatCurrency(stats?.total_bonus)}
             </div>
             <p className="text-xs text-muted-foreground">
-              {isLoading ? "Chargement..." : "Bonus distribués"}
+              {isLoading ? "Chargement..." : "Bonus distribués depuis le début"}
             </p>
           </CardContent>
         </Card>
       </div>
-
-      {/* Bot Statistics */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Bot className="h-5 w-5" />
-            Statistiques Bot
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-4">
-            <div>
-              <p className="text-sm text-muted-foreground">Transactions Bot</p>
-              <p className="text-2xl font-bold">
-                {isLoading ? "…" : formatNumber(stats?.bot_stats?.total_transactions)}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Dépôts Bot</p>
-              <p className="text-2xl font-bold">
-                {isLoading ? "…" : formatNumber(stats?.bot_stats?.total_deposits)}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Retraits Bot</p>
-              <p className="text-2xl font-bold">
-                {isLoading ? "…" : formatNumber(stats?.bot_stats?.total_withdrawals)}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Utilisateurs Bot</p>
-              <p className="text-2xl font-bold">
-                {isLoading ? "…" : formatNumber(stats?.bot_stats?.total_users)}
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Volume Transactions */}
       <Card>
@@ -199,9 +162,11 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="pt-2 border-t">
-            <p className="text-sm text-muted-foreground">Volume Net</p>
+            <p className="text-sm text-muted-foreground">Différence (dépôts − retraits)</p>
             <p className="text-2xl font-bold text-primary">
-              {isLoading ? "…" : formatCurrency(volume?.net_volume)}
+              {isLoading || !volume
+                ? "…"
+                : formatCurrency(volume.deposits.total_amount - volume.withdrawals.total_amount)}
             </p>
           </div>
         </CardContent>
@@ -264,16 +229,20 @@ export default function DashboardPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Application</TableHead>
-                  <TableHead className="text-right">Nombre</TableHead>
-                  <TableHead className="text-right">Montant Total</TableHead>
+                  <TableHead className="text-right">Dépôts (Nbr)</TableHead>
+                  <TableHead className="text-right">Dépôts (Total)</TableHead>
+                  <TableHead className="text-right">Retraits (Nbr)</TableHead>
+                  <TableHead className="text-right">Retraits (Total)</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {Object.entries(transactionsByApp).map(([app, data]) => (
                   <TableRow key={app}>
                     <TableCell className="font-medium">{app}</TableCell>
-                    <TableCell className="text-right">{formatNumber(data.count)}</TableCell>
-                    <TableCell className="text-right">{formatCurrency(data.total_amount)}</TableCell>
+                    <TableCell className="text-right">{formatNumber(data.deposit?.count ?? 0)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(data.deposit?.total_amount ?? 0)}</TableCell>
+                    <TableCell className="text-right">{formatNumber(data.withdrawal?.count ?? 0)}</TableCell>
+                    <TableCell className="text-right">{formatCurrency(data.withdrawal?.total_amount ?? 0)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -315,7 +284,7 @@ export default function DashboardPage() {
             <div className="pt-2 border-t">
               <p className="text-sm text-muted-foreground mb-2">Utilisateurs par Source</p>
               <div className="space-y-1">
-                {userGrowth?.users_by_source?.map((source) => (
+                {userGrowth?.users_by_source?.filter((source) => source.source !== "bot").map((source) => (
                   <div key={source.source} className="flex justify-between text-sm">
                     <span className="capitalize">{source.source}</span>
                     <span className="font-medium">{formatNumber(source.count)}</span>
