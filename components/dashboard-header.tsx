@@ -12,17 +12,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { KeyRound, LogOut, User, Moon, Sun, Menu } from "lucide-react"
+import { KeyRound, LogOut, Moon, Sun, Menu } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useEffect, useState } from "react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { DashboardNav } from "@/components/dashboard-nav"
-import { useRouter } from "next/navigation"
 import { UpdatePasswordDialog } from "@/components/update-password-dialog"
 
 export function DashboardHeader() {
   const logout = useLogout()
-  const router = useRouter()
   const { theme, setTheme } = useTheme()
   const [userData, setUserData] = useState<ReturnType<typeof getUserData>>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -90,10 +88,6 @@ export function DashboardHeader() {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
-                <User className="mr-2 h-4 w-4" />
-                Profil
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setPasswordOpen(true)}>
                 <KeyRound className="mr-2 h-4 w-4" />
                 Changer le mot de passe
