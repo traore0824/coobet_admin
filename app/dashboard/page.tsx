@@ -67,7 +67,7 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Utilisateurs</CardTitle>
+            <CardTitle className="text-sm font-medium">{periode.filtre ? "Nouveaux utilisateurs" : "Utilisateurs"}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -77,14 +77,16 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">
               {isLoading
                 ? "Chargement..."
-                : `${formatNumber(stats?.active_users)} actifs / ${formatNumber(stats?.inactive_users)} inactifs`}
+                : periode.filtre
+                  ? `Sur la période, ${formatNumber(stats?.all_users)} au total`
+                  : `${formatNumber(stats?.active_users)} actifs / ${formatNumber(stats?.inactive_users)} inactifs`}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Transactions Total</CardTitle>
+            <CardTitle className="text-sm font-medium">Transactions</CardTitle>
             <ArrowLeftRight className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -116,7 +118,7 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Bonus</CardTitle>
+            <CardTitle className="text-sm font-medium">Bonus</CardTitle>
             <Gift className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -124,7 +126,7 @@ export default function DashboardPage() {
               {isLoading ? "…" : formatCurrency(stats?.total_bonus)}
             </div>
             <p className="text-xs text-muted-foreground">
-              {isLoading ? "Chargement..." : "Bonus distribués depuis le début"}
+              {isLoading ? "Chargement..." : periode.filtre ? "Donnés sur la période" : "Donnés depuis le début"}
             </p>
           </CardContent>
         </Card>
@@ -257,7 +259,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UserPlus className="h-5 w-5" />
-              Croissance des Utilisateurs
+              {periode.filtre ? "Nouveaux utilisateurs" : "Utilisateurs"}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -386,7 +388,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">
               {isLoading
                 ? "Chargement..."
-                : `${formatNumber(stats?.coupons?.active)} actifs`}
+                : `${formatNumber(stats?.coupons?.active)} dans les dernières 24 h`}
             </p>
           </CardContent>
         </Card>

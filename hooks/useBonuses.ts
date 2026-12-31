@@ -1,7 +1,8 @@
 "use client"
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "@/lib/axios"
+import { useDebounced } from "@/hooks/useDebounced"
 import { toast } from "react-hot-toast"
 
 export interface Bonus {
@@ -32,8 +33,10 @@ export interface BonusFilters {
   user?: string
 }
 
-export function useBonuses(filters: BonusFilters = {}) {
+export function useBonuses(input: BonusFilters = {}) {
+  const filters = { ...input, search: useDebounced(input.search) }
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["bonuses", filters],
     queryFn: async () => {
       const params: Record<string, string | number> = {}

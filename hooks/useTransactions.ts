@@ -34,7 +34,7 @@ export interface Transaction {
   network: number
   source: "web" | "mobile"
   type_trans: "deposit" | "withdrawal"
-  status: "pending" | "success" | "failed" | "init_payment"
+  status: "pending" | "accept" | "error" | "init_payment" | "timeouf" | "annuler"
   reference: string
   created_at: string
   validated_at?: string
@@ -56,6 +56,9 @@ export interface TransactionFilters {
   search?: string
   app?: string
   source?: "web" | "mobile"
+  network?: number
+  start_date?: string
+  end_date?: string
 }
 
 export function useTransactions(input: TransactionFilters = {}) {
@@ -65,16 +68,7 @@ export function useTransactions(input: TransactionFilters = {}) {
     placeholderData: keepPreviousData,
     queryKey: ["transactions", filters],
     queryFn: async () => {
-      const params: Record<string, string | number> = {}
-      if (filters.page) params.page = filters.page
-      if (filters.page_size) params.page_size = filters.page_size
-      if (filters.type_trans) params.type_trans = filters.type_trans
-      if (filters.status) params.status = filters.status
-      if (filters.search) params.search = filters.search
-      if (filters.app) params.app = filters.app
-      if (filters.source) params.source = filters.source
-
-      const res = await api.get<TransactionsResponse>("/mobcash/transaction-history", { params })
+      const res = await api.get<TransactionsResponse>("/mobcash/transaction-history", { params: filters })
       return res.data
     },
   })
@@ -143,7 +137,7 @@ export interface TransactionStatusResponse {
 }
 
 export interface ChangeTransactionStatusInput {
-  status?: "accept" | "error" | "timeouf" | "init_payment" | "pending"
+  status?: "accept" | "error" | "timeouf" | "init_payment" | "pending" | "annuler"
   reference: string
 }
 

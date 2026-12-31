@@ -63,7 +63,7 @@ export default function ApplicationsPage() {
         </div>
       ) : (
         <div className="text-center py-8 text-muted-foreground">
-          Aucune application : ajoutez le lien de téléchargement APK dans Paramètres.
+          Aucune application disponible.
         </div>
       )}
     </div>

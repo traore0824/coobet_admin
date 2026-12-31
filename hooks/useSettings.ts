@@ -19,6 +19,17 @@ export interface Settings {
   last_version: string | null
   dowload_apk_link: string | null
   telegram: string | null
+  requires_deposit_to_view_coupon: boolean
+  minimun_deposit_before_view_coupon: string
+  requires_recent_deposit_to_view_coupon: boolean
+  coupon_enable: boolean
+  allow_all_users_publish_coupons: boolean
+  max_coupons_per_day: number
+  max_coupons_per_week: number
+  /** Absents tant que le serveur de la marque ne connaît pas ces réglages */
+  referral_bonus_type?: "percent" | "fixed"
+  referral_bonus_fixed?: string
+  referral_bonus_limit?: number | null
   moov_marchand_phone: string | null
   orange_marchand_phone: string | null
 }
@@ -44,7 +55,7 @@ export function useUpdateSettings() {
       return res.data
     },
     onSuccess: () => {
-      toast.success("Settings updated successfully!")
+      toast.success("Paramètres enregistrés")
       queryClient.invalidateQueries({ queryKey: ["settings"] })
     },
   })

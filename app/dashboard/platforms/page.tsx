@@ -1,237 +1,108 @@
 "use client"
 
 import { useState } from "react"
-import { usePlatforms, type PlatformFilters } from "@/hooks/usePlatforms"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Loader2, Plus, Pencil, Trash2, Search } from "lucide-react"
+import { MapPin, Pencil, Plus, Trash2 } from "lucide-react"
+import { useDeletePlatform, usePlatforms, type Platform } from "@/hooks/usePlatforms"
+import { enListe } from "@/lib/liste"
+import { Confirmer } from "@/components/confirmer"
+import { EntetePage } from "@/components/entete-page"
+import { EtatListe, Filtre, Recherche } from "@/components/filtres"
 import { PlatformDialog } from "@/components/platform-dialog"
-import { useDeletePlatform, type Platform } from "@/hooks/usePlatforms"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { fcfa } from "@/components/statut-transaction"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 export default function PlatformsPage() {
-  const [filters, setFilters] = useState<PlatformFilters>({
-    page: 1,
-    page_size: 10,
-  })
+  const [filtres, setFiltres] = useState<{ search?: string; enable?: boolean }>({})
+  const { data, isLoading, isError, isPlaceholderData } = usePlatforms(filtres)
+  const plateformes = enListe(data)
+  const supprimer = useDeletePlatform()
+  const [ouvert, setOuvert] = useState(false)
+  const [editee, setEditee] = useState<Platform | undefined>()
+  const [aSupprimer, setASupprimer] = useState<Platform | null>(null)
 
-  const { data: platformsData, isLoading } = usePlatforms(filters)
-  const deletePlatform = useDeletePlatform()
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [selectedPlatform, setSelectedPlatform] = useState<Platform | undefined>()
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [platformToDelete, setPlatformToDelete] = useState<Platform | null>(null)
-
-  const handleEdit = (platform: Platform) => {
-    setSelectedPlatform(platform)
-    setDialogOpen(true)
-  }
-
-  const handleCreate = () => {
-    setSelectedPlatform(undefined)
-    setDialogOpen(true)
-  }
-
-  const handleDelete = (platform: Platform) => {
-    setPlatformToDelete(platform)
-    setDeleteDialogOpen(true)
-  }
-
-  const confirmDelete = () => {
-    if (platformToDelete) {
-      deletePlatform.mutate(platformToDelete.id, {
-        onSuccess: () => {
-          setDeleteDialogOpen(false)
-          setPlatformToDelete(null)
-        },
-      })
-    }
+  const ouvrir = (p?: Platform) => {
+    setEditee(p)
+    setOuvert(true)
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">Plateformes</h2>
-          <p className="text-muted-foreground">Gérez les plateformes de paris</p>
-        </div>
-        <Button onClick={handleCreate}>
+      <EntetePage titre="Plateformes" sousTitre="Sites de paris proposés aux clients">
+        <Button onClick={() => ouvrir()}>
           <Plus className="mr-2 h-4 w-4" />
-          Ajouter Plateforme
+          Ajouter
         </Button>
+      </EntetePage>
+
+      <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
+        <Recherche value={filtres.search ?? ""} onChange={(v) => setFiltres((f) => ({ ...f, search: v || undefined }))} placeholder="Nom de la plateforme" />
+        <Filtre
+          label="Statut"
+          tous="Tous les statuts"
+          value={filtres.enable === undefined ? undefined : String(filtres.enable)}
+          onChange={(v) => setFiltres((f) => ({ ...f, enable: v === undefined ? undefined : v === "true" }))}
+          options={[
+            { value: "true", label: "Affichées" },
+            { value: "false", label: "Masquées" },
+          ]}
+        />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Filtres</CardTitle>
-          <CardDescription>Rechercher et filtrer les plateformes</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="search">Rechercher</Label>
-              <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="search"
-                  placeholder="Rechercher par nom..."
-                  value={filters.search || ""}
-                  onChange={(e) => setFilters({ ...filters, search: e.target.value || undefined, page: 1 })}
-                  className="pl-8"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="status">Statut</Label>
-              <Select
-                value={filters.enable === undefined ? "all" : filters.enable ? "active" : "inactive"}
-                onValueChange={(value) =>
-                  setFilters({
-                    ...filters,
-                    enable: value === "all" ? undefined : value === "active",
-                    page: 1,
-                  })
-                }
-              >
-                <SelectTrigger id="status">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous</SelectItem>
-                  <SelectItem value="active">Actif</SelectItem>
-                  <SelectItem value="inactive">Inactif</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Liste des Plateformes</CardTitle>
-          <CardDescription>Total : {platformsData?.count || 0} plateformes</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-            </div>
-          ) : platformsData && platformsData.results && platformsData.results.length > 0 ? (
-            <div className="space-y-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead>Dépôt Min</TableHead>
-                    <TableHead>Dépôt Max</TableHead>
-                    <TableHead>Retrait Min</TableHead>
-                    <TableHead>Gain Max</TableHead>
-                    <TableHead>Localisation</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {platformsData.results.map((platform) => (
-                  <TableRow key={platform.id}>
-                    <TableCell className="font-medium">{platform.name}</TableCell>
-                    <TableCell>
-                      <Badge variant={platform.enable ? "default" : "secondary"}>
-                        {platform.enable ? "Actif" : "Inactif"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{platform.minimun_deposit} FCFA</TableCell>
-                    <TableCell>{platform.max_deposit} FCFA</TableCell>
-                    <TableCell>{platform.minimun_with} FCFA</TableCell>
-                    <TableCell>{platform.max_win} FCFA</TableCell>
-                    <TableCell>
-                      {platform.city && platform.street ? `${platform.city}, ${platform.street}` : "-"}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(platform)}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleDelete(platform)}>
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-
-              <div className="flex items-center justify-between">
-                <div className="text-sm text-muted-foreground">
-                  Page {filters.page} sur {Math.ceil((platformsData?.count || 0) / (filters.page_size || 10))}
+      <EtatListe chargement={isLoading} erreur={isError} vide={!plateformes.length} texteVide="Aucune plateforme pour ces filtres">
+        <ul className={cn("grid gap-3 md:grid-cols-2 xl:grid-cols-3", isPlaceholderData && "opacity-60")}>
+          {plateformes.map((p) => (
+            <li key={p.id} className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {p.image ? <img src={p.image} alt="" className="h-11 w-11 shrink-0 rounded-md object-cover" /> : <span className="h-11 w-11 shrink-0 rounded-md bg-muted" />}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{p.name}</p>
+                  {(p.street || p.city) && (
+                    <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                      <MapPin className="h-3 w-3 shrink-0" />
+                      {[p.street, p.city].filter(Boolean).join(", ")}
+                    </p>
+                  )}
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setFilters({ ...filters, page: (filters.page || 1) - 1 })}
-                    disabled={!platformsData?.previous}
-                  >
-                    Précédent
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setFilters({ ...filters, page: (filters.page || 1) + 1 })}
-                    disabled={!platformsData?.next}
-                  >
-                    Suivant
-                  </Button>
-                </div>
+                <Badge variant={p.enable ? "default" : "secondary"}>{p.enable ? "Affichée" : "Masquée"}</Badge>
               </div>
-            </div>
-          ) : (
-            <div className="text-center py-8 text-muted-foreground">Aucune plateforme trouvée</div>
-          )}
-        </CardContent>
-      </Card>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <dt className="text-xs text-muted-foreground">Dépôts</dt>
+                  <dd className="font-medium">{p.active_for_deposit ? `${fcfa(p.minimun_deposit)} à ${fcfa(p.max_deposit)}` : "Fermés"}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Retraits</dt>
+                  <dd className="font-medium">{p.active_for_with ? `Dès ${fcfa(p.minimun_with)}` : "Fermés"}</dd>
+                </div>
+              </dl>
+              <div className="mt-auto flex gap-2 border-t pt-3">
+                <Button variant="outline" size="sm" className="flex-1" onClick={() => ouvrir(p)}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Modifier
+                </Button>
+                <Button variant="ghost" size="sm" aria-label={`Supprimer ${p.name}`} onClick={() => setASupprimer(p)}>
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </EtatListe>
 
-      <PlatformDialog open={dialogOpen} onOpenChange={setDialogOpen} platform={selectedPlatform} />
-
-      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Ceci supprimera définitivement la plateforme &quot;{platformToDelete?.name}&quot;. Cette action ne peut pas être annulée.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground">
-              {deletePlatform.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Suppression...
-                </>
-              ) : (
-                "Supprimer"
-              )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <PlatformDialog open={ouvert} onOpenChange={setOuvert} platform={editee} />
+      <Confirmer
+        open={Boolean(aSupprimer)}
+        onClose={() => setASupprimer(null)}
+        titre={`Supprimer ${aSupprimer?.name ?? ""} ?`}
+        bouton="Supprimer"
+        danger
+        onConfirmer={() => aSupprimer && supprimer.mutate(aSupprimer.id)}
+      >
+        La plateforme et ce qui lui est rattaché seront effacés définitivement. Pour la cacher seulement, modifiez-la et choisissez « Masquée ».
+      </Confirmer>
     </div>
   )
 }

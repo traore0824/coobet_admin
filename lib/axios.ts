@@ -1,5 +1,6 @@
 import axios from "axios"
 import { toast } from "react-hot-toast"
+import { messageChamp } from "@/lib/message-champ"
 
 const api = axios.create({
   baseURL: "https://apiv2.coobet.app/",
@@ -100,7 +101,7 @@ api.interceptors.response.use(
         error.response?.data?.detail ||
         error.response?.data?.error ||
         error.response?.data?.message ||
-        (typeof error.response?.data === "string" ? error.response.data : "")
+        (typeof error.response?.data === "string" ? error.response.data : messageChamp(error.response?.data))
     }
 
     // If no specific message was set (unrecognized error), use default

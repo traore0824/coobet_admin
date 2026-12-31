@@ -1,7 +1,8 @@
 "use client"
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "@/lib/axios"
+import { useDebounced } from "@/hooks/useDebounced"
 import { toast } from "react-hot-toast"
 import type { Platform } from "./usePlatforms"
 
@@ -32,8 +33,10 @@ export interface CouponFilters {
   bet_app?: string
 }
 
-export function useCoupons(filters: CouponFilters = {}) {
+export function useCoupons(input: CouponFilters = {}) {
+  const filters = { ...input, search: useDebounced(input.search) }
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["coupons", filters],
     queryFn: async () => {
       const params: Record<string, string | number> = {}

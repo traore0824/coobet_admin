@@ -7,6 +7,7 @@ import type { Dates } from "@/components/filtre-periode"
 export interface DashboardStatsResponse {
   dashboard_stats: {
     total_users: number
+    all_users?: number
     active_users: number
     inactive_users: number
     total_bonus: number

@@ -1,7 +1,8 @@
 "use client"
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "@/lib/axios"
+import { useDebounced } from "@/hooks/useDebounced"
 import { toast } from "react-hot-toast"
 
 export interface Platform {
@@ -42,8 +43,10 @@ export interface PlatformFilters {
   enable?: boolean
 }
 
-export function usePlatforms(filters: PlatformFilters = {}) {
+export function usePlatforms(input: PlatformFilters = {}) {
+  const filters = { ...input, search: useDebounced(input.search) }
   return useQuery({
+    placeholderData: keepPreviousData,
     queryKey: ["platforms", filters],
     queryFn: async () => {
       const params: Record<string, string | number | boolean> = {}
