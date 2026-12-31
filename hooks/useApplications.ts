@@ -11,6 +11,14 @@ export interface Application {
   url: string
 }
 
+/** L'admin MobCash en application Android (projet admin-mobile), servie depuis public/apk. */
+const appliAdmin = (): Application => ({
+  nom: "Admin Coobet",
+  pour: "Ce tableau de bord, sur votre téléphone.",
+  version: "1.0.0",
+  url: `${window.location.origin}/apk/coobet-admin.apk`,
+})
+
 async function appliJoueurs(): Promise<Application[]> {
   const { data } = await api.get<Settings>("/mobcash/setting")
   return data.dowload_apk_link
@@ -19,5 +27,5 @@ async function appliJoueurs(): Promise<Application[]> {
 }
 
 export function useApplications() {
-  return useQuery({ queryKey: ["applications"], queryFn: appliJoueurs })
+  return useQuery({ queryKey: ["applications"], queryFn: async () => [appliAdmin(), ...(await appliJoueurs())] })
 }
