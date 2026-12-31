@@ -23,6 +23,9 @@ export interface Platform {
   max_deposit: number
   minimun_with: number
   max_win: number
+  /** % reversé par la plateforme, visible des admins seulement */
+  deposit_commission_percent?: string
+  withdrawal_commission_percent?: string
   active_for_deposit: boolean
   active_for_with: boolean
 }

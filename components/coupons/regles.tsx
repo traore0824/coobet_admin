@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { Loader2 } from "lucide-react"
 import { useSettings, useUpdateSettings, type SettingsInput } from "@/hooks/useSettings"
-import { useAffichagePronostics, useChangerAffichagePronostics } from "@/hooks/usePredictions"
+import { useChangerReglesPronostics, useReglesPronostics } from "@/hooks/usePredictions"
 import { Champ, Interrupteur, Section } from "@/components/fenetre"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,8 +11,10 @@ import { Input } from "@/components/ui/input"
 export function ReglesCoupons() {
   const { data: settings } = useSettings()
   const enregistrer = useUpdateSettings()
-  const { data: affichage } = useAffichagePronostics()
-  const changerAffichage = useChangerAffichagePronostics()
+  const { data: regles } = useReglesPronostics()
+  const changerRegles = useChangerReglesPronostics()
+  const [ia, setIa] = useState({ enabled: true, reserve: true, jours: "7" })
+  const occupe = enregistrer.isPending || changerRegles.isPending
   const [f, setF] = useState<Partial<SettingsInput>>({})
   const change = (c: Partial<SettingsInput>) => setF((avant) => ({ ...avant, ...c }))
 
@@ -29,7 +31,11 @@ export function ReglesCoupons() {
     })
   }, [settings])
 
-  if (!settings) {
+  useEffect(() => {
+    if (regles) setIa({ enabled: regles.enabled, reserve: regles.unlock_days > 0, jours: String(regles.unlock_days || 7) })
+  }, [regles])
+
+  if (!settings || !regles) {
     return (
       <div className="flex justify-center py-12">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -39,23 +45,38 @@ export function ReglesCoupons() {
 
   return (
     <div className="max-w-2xl space-y-4">
-      <Section titre="Pronostics IA">
-        <Interrupteur
-          id="ia"
-          label="Afficher dans l'application"
-          aide="Ils s'ouvrent aux clients qui ont fait un dépôt ou un retrait dans les 7 derniers jours."
-          checked={affichage?.enabled ?? false}
-          onChange={(v) => changerAffichage.mutate(v)}
-          disabled={!affichage || changerAffichage.isPending}
-        />
-      </Section>
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault()
-          enregistrer.mutate({ ...f, minimun_deposit_before_view_coupon: f.minimun_deposit_before_view_coupon || "0" })
+          changerRegles.mutate(
+            { enabled: ia.enabled, unlock_days: ia.reserve ? Number(ia.jours) : 0 },
+            { onSuccess: () => enregistrer.mutate({ ...f, minimun_deposit_before_view_coupon: f.minimun_deposit_before_view_coupon || "0" }) },
+          )
         }}
       >
+        <Section titre="Qui voit les pronostics IA ?">
+          <Interrupteur
+            id="ia"
+            label="Afficher dans l'application"
+            checked={ia.enabled}
+            onChange={(enabled) => setIa({ ...ia, enabled })}
+          />
+          {ia.enabled && (
+            <Interrupteur
+              id="ia-reserve"
+              label="Réservés aux clients actifs"
+              aide="Il faut un dépôt ou un retrait réussi récent. Sinon, tous les clients les voient."
+              checked={ia.reserve}
+              onChange={(reserve) => setIa({ ...ia, reserve })}
+            />
+          )}
+          {ia.enabled && ia.reserve && (
+            <Champ id="ia-jours" label="Dépôt ou retrait depuis moins de (jours)">
+              <Input id="ia-jours" type="number" min="1" max="365" required value={ia.jours} onChange={(e) => setIa({ ...ia, jours: e.target.value })} />
+            </Champ>
+          )}
+        </Section>
         <Section titre="Qui voit les codes coupon ?">
           <Interrupteur
             id="recent"
@@ -104,8 +125,8 @@ export function ReglesCoupons() {
             </>
           )}
         </Section>
-        <Button type="submit" className="w-full sm:w-auto" disabled={enregistrer.isPending}>
-          {enregistrer.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        <Button type="submit" className="w-full sm:w-auto" disabled={occupe}>
+          {occupe && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Enregistrer les règles
         </Button>
       </form>

@@ -77,6 +77,12 @@ export default function PlatformsPage() {
                   <dt className="text-xs text-muted-foreground">Retraits</dt>
                   <dd className="font-medium">{p.active_for_with ? `Dès ${fcfa(p.minimun_with)}` : "Fermés"}</dd>
                 </div>
+                <div className="col-span-2">
+                  <dt className="text-xs text-muted-foreground">Commissions</dt>
+                  <dd className="font-medium">
+                    {Number(p.deposit_commission_percent ?? 0)} % sur les dépôts, {Number(p.withdrawal_commission_percent ?? 0)} % sur les retraits
+                  </dd>
+                </div>
               </dl>
               <div className="mt-auto flex gap-2 border-t pt-3">
                 <Button variant="outline" size="sm" className="flex-1" onClick={() => ouvrir(p)}>

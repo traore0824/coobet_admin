@@ -133,21 +133,23 @@ export function useDeletePrediction() {
   })
 }
 
-/** Pronostics IA affichés ou masqués dans l'application. */
-export function useAffichagePronostics() {
+export interface ReglesPronostics {
+  enabled: boolean
+  /** Dépôt ou retrait réussi depuis N jours ; 0 = tous les clients */
+  unlock_days: number
+}
+
+export function useReglesPronostics() {
   return useQuery({
     queryKey: ["predictions-settings"],
-    queryFn: async () => (await api.get<{ enabled: boolean }>("/mobcash/predictions/settings")).data,
+    queryFn: async () => (await api.get<ReglesPronostics>("/mobcash/predictions/settings")).data,
   })
 }
 
-export function useChangerAffichagePronostics() {
+export function useChangerReglesPronostics() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (enabled: boolean) => (await api.patch<{ enabled: boolean }>("/mobcash/predictions/settings", { enabled })).data,
-    onSuccess: (data) => {
-      queryClient.setQueryData(["predictions-settings"], data)
-      toast.success(data.enabled ? "Pronostics affichés" : "Pronostics masqués")
-    },
+    mutationFn: async (regles: Partial<ReglesPronostics>) => (await api.patch<ReglesPronostics>("/mobcash/predictions/settings", regles)).data,
+    onSuccess: (data) => queryClient.setQueryData(["predictions-settings"], data),
   })
 }

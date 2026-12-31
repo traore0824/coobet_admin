@@ -1,9 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import {
   useMySolde,
-  useUpdateMySoldeCommissions,
   type MySoldePeriod,
 } from "@/hooks/useMySolde"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,7 +21,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { Loader2, PiggyBank, TrendingUp, Wallet } from "lucide-react"
+import { PiggyBank, TrendingUp, Wallet } from "lucide-react"
 
 function formatNumber(num: number): string {
   return new Intl.NumberFormat("fr-FR").format(num)
@@ -44,8 +43,6 @@ export default function MySoldePage() {
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
   const [balanceAt, setBalanceAt] = useState("")
-  const [depPct, setDepPct] = useState<string>("")
-  const [witPct, setWitPct] = useState<string>("")
 
   const params = useMemo(
     () => ({
@@ -58,23 +55,6 @@ export default function MySoldePage() {
   )
 
   const { data, isLoading } = useMySolde(params)
-  const updateCommissions = useUpdateMySoldeCommissions()
-
-  useEffect(() => {
-    if (!data) return
-    setDepPct(String(data.commissions.deposit_commission_percent))
-    setWitPct(String(data.commissions.withdrawal_commission_percent))
-  }, [
-    data?.commissions.deposit_commission_percent,
-    data?.commissions.withdrawal_commission_percent,
-  ])
-
-  const handleSaveCommissions = () => {
-    updateCommissions.mutate({
-      deposit_commission_percent: Number(depPct),
-      withdrawal_commission_percent: Number(witPct),
-    })
-  }
 
   const networkChart = (data?.by_network || []).slice(0, 8).map((row) => ({
     name: row.network_name,
@@ -97,10 +77,10 @@ export default function MySoldePage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-bold tracking-tight">
-          My Solde
+          Comptabilité
         </h2>
         <p className="text-muted-foreground">
-          Gains estimés, volumes par réseau/app et soldes approximatifs (Coobet)
+          Gains estimés, volumes par réseau et plateforme, et soldes approximatifs (Coobet)
         </p>
       </div>
 
@@ -139,47 +119,6 @@ export default function MySoldePage() {
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      <Card className="border border-border/50">
-        <CardHeader>
-          <CardTitle className="text-lg">Commissions (%)</CardTitle>
-          <CardDescription>
-            Pourcentage appliqué sur les montants acceptés pour estimer vos gains
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-2 flex-1">
-            <Label htmlFor="dep-pct">Dépôt %</Label>
-            <Input
-              id="dep-pct"
-              type="number"
-              min={0}
-              max={100}
-              step={0.01}
-              value={depPct}
-              onChange={(e) => setDepPct(e.target.value)}
-            />
-          </div>
-          <div className="space-y-2 flex-1">
-            <Label htmlFor="wit-pct">Retrait %</Label>
-            <Input
-              id="wit-pct"
-              type="number"
-              min={0}
-              max={100}
-              step={0.01}
-              value={witPct}
-              onChange={(e) => setWitPct(e.target.value)}
-            />
-          </div>
-          <Button onClick={handleSaveCommissions} disabled={updateCommissions.isPending}>
-            {updateCommissions.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
-            Enregistrer
-          </Button>
         </CardContent>
       </Card>
 
@@ -223,7 +162,7 @@ export default function MySoldePage() {
               <CardContent>
                 <div className="text-2xl font-bold">{formatMoney(data.summary.deposit_amount)}</div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {data.summary.deposit_count} txn
+                  {data.summary.deposit_count} transactions
                 </p>
               </CardContent>
             </Card>
@@ -239,7 +178,7 @@ export default function MySoldePage() {
                   {formatMoney(data.summary.withdrawal_amount)}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {data.summary.withdrawal_count} txn
+                  {data.summary.withdrawal_count} transactions
                 </p>
               </CardContent>
             </Card>
@@ -362,6 +301,7 @@ export default function MySoldePage() {
           <Card className="border border-border/50">
             <CardHeader>
               <CardTitle className="text-lg">Détail par plateforme</CardTitle>
+              <CardDescription>Les commissions se règlent sur chaque plateforme, dans Plateformes.</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
@@ -371,6 +311,7 @@ export default function MySoldePage() {
                     <TableHead className="text-right">Solde actuel</TableHead>
                     <TableHead className="text-right">Dépôts</TableHead>
                     <TableHead className="text-right">Retraits</TableHead>
+                    <TableHead className="text-right">Commission dépôt / retrait</TableHead>
                     <TableHead className="text-right">Gains</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -387,6 +328,9 @@ export default function MySoldePage() {
                       <TableCell className="text-right">
                         {formatMoney(row.withdrawal_amount)}
                       </TableCell>
+                      <TableCell className="text-right">
+                        {row.deposit_commission_percent} % / {row.withdrawal_commission_percent} %
+                      </TableCell>
                       <TableCell className="text-right font-medium">
                         {formatMoney(row.earnings)}
                       </TableCell>
@@ -401,7 +345,7 @@ export default function MySoldePage() {
             <CardHeader>
               <CardTitle className="text-lg">Solde approximatif à une date</CardTitle>
               <CardDescription>
-                Dernier snapshot enregistré (Celery, après txn réussie) à ou avant cette date
+                Dernier solde enregistré après une transaction réussie, à cette date ou avant
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -429,7 +373,7 @@ export default function MySoldePage() {
                       <TableRow>
                         <TableHead>App</TableHead>
                         <TableHead className="text-right">Solde</TableHead>
-                        <TableHead>Snapshot</TableHead>
+                        <TableHead>Enregistré le</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -442,7 +386,7 @@ export default function MySoldePage() {
                           <TableCell className="text-muted-foreground text-sm">
                             {app.snapshot_at
                               ? new Date(app.snapshot_at).toLocaleString("fr-FR")
-                              : "Aucun snapshot"}
+                              : "Aucun solde enregistré"}
                           </TableCell>
                         </TableRow>
                       ))}
@@ -454,7 +398,7 @@ export default function MySoldePage() {
           </Card>
         </>
       ) : (
-        <p className="text-muted-foreground">Impossible de charger My Solde</p>
+        <p className="text-muted-foreground">Impossible de charger la comptabilité</p>
       )}
     </div>
   )

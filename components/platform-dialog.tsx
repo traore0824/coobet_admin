@@ -19,6 +19,8 @@ const VIDE = {
   max_deposit: "100000",
   minimun_with: "300",
   max_win: "1000000",
+  deposit_commission_percent: "0",
+  withdrawal_commission_percent: "0",
   order: "",
   city: "",
   street: "",
@@ -110,6 +112,7 @@ export function PlatformDialog({ open, onOpenChange, platform }: { open: boolean
     </Champ>
   )
   const montant = { type: "number", min: 0, inputMode: "numeric", required: true } as const
+  const taux = { type: "number", min: 0, max: 100, step: 0.01, inputMode: "decimal", required: true } as const
   const lien = { type: "url", placeholder: "https://" } as const
   const secret = { type: "password", autoComplete: "new-password", placeholder: platform ? "Inchangé" : "" } as const
 
@@ -150,6 +153,14 @@ export function PlatformDialog({ open, onOpenChange, platform }: { open: boolean
           {champ("max_deposit", "Dépôt maximum", montant)}
           {champ("minimun_with", "Retrait minimum", montant)}
           {champ("max_win", "Gain maximum", montant)}
+        </div>
+      </Section>
+
+      <Section titre="Commissions (%)">
+        <p className="text-sm text-muted-foreground">Ce que cette plateforme vous reverse. Sert à calculer les gains dans Comptabilité.</p>
+        <div className="grid grid-cols-2 gap-4">
+          {champ("deposit_commission_percent", "Sur les dépôts", taux)}
+          {champ("withdrawal_commission_percent", "Sur les retraits", taux)}
         </div>
       </Section>
 
